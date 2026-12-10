@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#1f1b17">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Daily Habits</title>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
@@ -225,6 +226,67 @@ a.tc:active{transform:scale(.98)}
 @keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 @keyframes up{from{transform:translateY(100%)}}
 @keyframes fade{from{opacity:0}}
+.heat button,.heat i,.ygrid button,.ylg i{border-radius:50%!important;background:linear-gradient(to top,var(--c) var(--f,0%),var(--fill) var(--f,0%))!important;transition:none}
+.heat .p,.ygrid .p,.ylg .p{box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--c) 85%,transparent)}
+.heat .today,.ygrid .today{box-shadow:0 0 0 1.5px var(--ink)}
+.heat .p.today,.ygrid .p.today{box-shadow:inset 0 0 0 1.2px var(--c),0 0 0 1.5px var(--ink)}
+.heat .fut,.ygrid .fut{visibility:hidden}
+/* NIGHT PAPER (design P): warm dark brown paper, serif titles and numbers, earthy habit colours.
+   Habit cards are bands that fill left to right with the habit's colour as the day's goal is met. */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+:root{--bg:#1f1b17;--card:#29231e;--fill:#3a322b;--ink:#efe7da;--ink2:#a39886;--ink3:#5e544a;--sep:#3a322b;--blue:#d9b37a;--gold:#d9b37a;--red:#d9765f;
+  --glass:rgba(41,35,30,.78);--gline:rgba(255,240,220,.10);--shadow:rgba(0,0,0,.55);--serif:ui-serif,"New York","Iowan Old Style","Newsreader",Georgia,serif;--round:var(--serif)}
+body{background:var(--bg)}
+h1,.sec,h3,.find,.sh-head h2{font-family:var(--serif);font-weight:500;letter-spacing:-.01em}
+h1{font-size:36px}
+.sec{font-size:24px}
+h3{font-size:19px}
+.date{font-weight:500}
+.num,.stat b,.legend .lv,.hero-h b,.streak,.big,.qb{font-family:var(--serif);font-weight:500;letter-spacing:-.01em}
+.qb.ghost{font-family:inherit}
+.card{box-shadow:none;border:1px solid #332b25}
+.note{background:#2e2721;border:1px solid #3a322b}
+.hero{background:#29231e;border:1px solid #332b25;box-shadow:none}
+.hero-f{border-top-color:#3a322b}
+.hero .link{color:var(--gold)}
+.legend .ln{color:var(--ink2)}
+.wd.sel b{background:var(--ink);color:var(--bg)}
+.wd.now b{color:var(--red)}
+.wd.sel.now b{background:var(--red);color:#1f1b17}
+.list{gap:0;margin:0 -16px;border-top:1px solid #2c2621}
+.hb,.hb.done{--on:var(--ink);--onk:#1f1b17;--off:rgba(255,240,220,.12);--sub:rgba(239,231,218,.78);background:color-mix(in srgb,var(--c) 24%,var(--bg));color:var(--ink);border-radius:0;box-shadow:none;border-bottom:1px solid #2c2621;padding:18px 20px;isolation:isolate}
+.hb::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--f,0%);background:var(--c);z-index:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.hb.done::after{display:none}
+.hb>*{position:relative;z-index:1}
+.tile,.hb.done .tile{background:rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,240,220,.14);color:var(--ink)}
+.num,.hb.done .num{color:var(--ink)}
+.num small{opacity:.6}
+.chk{border-color:rgba(239,231,218,.5)}
+.hb.done .chk{background:var(--ink);border-color:var(--ink);color:#1f1b17}
+.pm.add{box-shadow:none}
+.pill,.hb.done .pill{color:rgba(239,231,218,.45)}
+.pill.on,.pill.on:not(.done .pill){background:var(--ink);color:#1f1b17}
+.chip.late{box-shadow:inset 0 0 0 2px var(--ink)}
+.meter{background:rgba(255,240,220,.14)}
+.meter i,.hb.done .meter i{background:var(--ink)}
+@media(min-width:700px){.list{margin:0;gap:12px;border-top:0}.hb,.hb.done{border-radius:22px;border-bottom:0}}
+.tile.lg,.tile.sm,.th .tile{background:var(--c);box-shadow:none;color:#fff}
+.stat{background:#332b25}
+.stat b{color:color-mix(in srgb,var(--c,var(--ink)) 62%,#fff)}
+.legend .lv{color:color-mix(in srgb,var(--c) 62%,#fff)}
+.streak{background:color-mix(in srgb,var(--c) 22%,#332b25);color:color-mix(in srgb,var(--c) 70%,#fff)}
+.bars i{background:var(--c)}
+.btn{background:#29231e;border:1px solid #3a322b;color:var(--gold)}
+.btn.primary{background:var(--c,var(--gold));border:0;color:#1f1b17;box-shadow:none}
+.tabs a{color:var(--ink2)}
+.tabs a.on{color:var(--gold);background:rgba(255,240,220,.08)}
+.glassbtn{color:var(--gold)}
+.sheet{background:#231e1a}
+.group{background:#2b2520}
+.seg button.on{background:#3e352d;box-shadow:none}
+#toast{background:rgba(52,44,38,.94);color:var(--ink)}
+#toast button{color:var(--gold)}
+.find em{color:var(--gold)}
 @media(min-width:700px){.sheet{left:50%;right:auto;bottom:auto;top:50%;width:520px;max-height:88%;transform:translate(-50%,-50%);border-radius:22px;padding:12px 20px 24px;animation:fade .2s}.grab{display:none}}
 @media(min-width:900px){.tgrid{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:28px;align-items:start}.side{position:sticky;top:14px}.hero-b{grid-template-columns:1fr;justify-items:center}.hero .rg{width:240px}.legend{width:100%;grid-template-columns:1fr 1fr;gap:14px 18px}.tgrid .sec{margin-top:70px}.tcards{grid-template-columns:1fr 1fr}.narrow{max-width:660px;margin:0 auto}}
 @media(max-width:560px){.stats{--k:2}.stats.k3{--k:3}.stats.k6{--k:2}}
@@ -245,7 +307,7 @@ a.tc:active{transform:scale(.98)}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const PAL={red:['#ff3b30','#ff453a'],orange:['#ff9500','#ff9f0a'],yellow:['#ffcc00','#ffd60a'],green:['#34c759','#30d158'],mint:['#00c7be','#63e6e2'],teal:['#30b0c7','#40c8e0'],cyan:['#32ade6','#64d2ff'],blue:['#007aff','#0a84ff'],indigo:['#5856d6','#5e5ce6'],purple:['#af52de','#bf5af2'],pink:['#ff2d55','#ff375f'],brown:['#a2845e','#ac8e68']};
+const PAL={red:['#b85c4f','#b85c4f'],orange:['#b96a4f','#b96a4f'],yellow:['#b8954a','#b8954a'],green:['#6f8d68','#6f8d68'],mint:['#5f9a88','#5f9a88'],teal:['#55878a','#55878a'],cyan:['#5f8ba0','#5f8ba0'],blue:['#53708a','#53708a'],indigo:['#6e6a9a','#6e6a9a'],purple:['#86698f','#86698f'],pink:['#a9616f','#a9616f'],brown:['#9a7a4e','#9a7a4e']};
 const col=k=>{const p=PAL[k]||PAL.blue;return `light-dark(${p[0]},${p[1]})`};
 const IC={
 check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
@@ -321,7 +383,7 @@ function rings(items,size,w,gap,kp,track=.22){
 }
 const items=(hs,k)=>hs.map(h=>({f:fr(h,k),c:col(h.color),id:h.id}));
 const mini=(hs,k,size,kp)=>{const n=Math.max(1,Math.min(6,hs.length)),w=Math.max(2,Math.min(5,Math.floor((size/2-3)/n)-1));return rings(items(hs.slice(0,6),k),size,w,1,kp)};
-function anim(){document.querySelectorAll('.arc').forEach(a=>{const k=a.dataset.k,f=+a.dataset.f,C=+a.dataset.c,from=prevF[k]??0;prevF[k]=f;if(RM||from===f)return;a.style.transition='none';a.style.strokeDashoffset=C*(1-from);if(f>0)a.style.opacity=1;a.getBoundingClientRect();a.style.transition='';a.style.strokeDashoffset=C*(1-f)})}
+function anim(){document.querySelectorAll('.hb[data-id]').forEach(b=>{const k='b'+S.sel+b.dataset.id,f=b.style.getPropertyValue('--f'),from=prevF[k];prevF[k]=f;if(RM||from==null||from===f)return;b.style.setProperty('--f',from);b.getBoundingClientRect();requestAnimationFrame(()=>b.style.setProperty('--f',f))});document.querySelectorAll('.arc').forEach(a=>{const k=a.dataset.k,f=+a.dataset.f,C=+a.dataset.c,from=prevF[k]??0;prevF[k]=f;if(RM||from===f)return;a.style.transition='none';a.style.strokeDashoffset=C*(1-from);if(f>0)a.style.opacity=1;a.getBoundingClientRect();a.style.transition='';a.style.strokeDashoffset=C*(1-f)})}
 function burst(el,n=16){if(RM||!el)return;const r=el.getBoundingClientRect(),c=getComputedStyle(el).getPropertyValue('--c').trim()||'#0a84ff';
   for(let i=0;i<n;i++){const s=document.createElement('i'),a=Math.random()*Math.PI*2,d=50+Math.random()*90;s.className='cf';
     s.style.cssText=`left:${r.left+r.width/2-4}px;top:${r.top+r.height/2-4}px;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d-30}px;--r:${Math.round(Math.random()*540-270)}deg;background:color-mix(in srgb,${c} ${Math.round(50+Math.random()*50)}%,#fff);${i%3?'':'border-radius:50%;'}`;
@@ -346,7 +408,7 @@ function card(h,k){
     ex=`<div class="pills" style="--n:${g}">${Array.from({length:g},(_,i)=>`<button class="pill ${i<n?'on':''}" data-act="pill" data-h="${id}" data-i="${i}" aria-label="${i+1} of ${g}">${ico(h.icon)}</button>`).join('')}</div>`}
   else{const q=(h.quick||[]).length?h.quick:[1];ctl=num;
     ex=`<div class="meter"><i style="width:${Math.min(100,n/g*100)}%"></i></div><div class="quick">${q.map(x=>`<button class="qb" data-act="add" data-h="${id}" data-n="${+x}">+${fmt(+x)}</button>`).join('')}<button class="qb ghost" data-act="log" data-h="${id}">Custom</button>${n>0?`<button class="qb ghost" data-act="add" data-h="${id}" data-n="${-q[0]}" aria-label="Remove ${fmt(+q[0])}">&minus;${fmt(+q[0])}</button>`:''}</div>`}
-  return `<article class="hb ${d?'done':''} ${S.pop===h.id+k?'pop':''}" data-id="${id}" style="--c:${col(h.color)}"><div class="hb-top"><span class="tile">${ico(h.icon)}</span><div class="hb-t"><h3><span style="overflow:hidden;text-overflow:ellipsis">${nm}</span>${d?ico('seal'):''}</h3><p>${esc(progress(h,k))}</p></div>${ctl}</div>${ex}</article>`;
+  return `<article class="hb ${d?'done':''} ${S.pop===h.id+k?'pop':''}" data-id="${id}" style="--c:${col(h.color)};--f:${Math.round(Math.min(1,n/g)*100)}%"><div class="hb-top"><span class="tile">${ico(h.icon)}</span><div class="hb-t"><h3><span style="overflow:hidden;text-overflow:ellipsis">${nm}</span>${d?ico('seal'):''}</h3><p>${esc(progress(h,k))}</p></div>${ctl}</div>${ex}</article>`;
 }
 
 function banner(){
@@ -398,35 +460,36 @@ function vTrends(){
   S.spark=d30.map(d=>({d,v:dayFr(d)}));
   const avg=d30.length?Math.round(d30.reduce((s,d)=>s+dayFr(d),0)/d30.length*100):0;
   const find=d30.length>2?`You’re meeting <em>${avg}%</em> of your daily goals over the last ${d30.length} days.`:`Your history starts ${d30.length>1?'this week':'today'}. Close your rings and this chart fills in.`;
-  const sum=`<section class="card" style="--c:var(--blue)"><p class="find">${find}</p><div class="spark" id="spark" role="img" aria-label="Daily completion over the last ${d30.length} days"></div>
+  const sum=`<section class="card" style="--c:var(--gold)"><p class="find">${find}</p><div class="spark" id="spark" role="img" aria-label="Daily completion over the last ${d30.length} days"></div>
 <div class="wkr">${wk.map(d=>`<div>${mini(hs,d,40,'t'+d)}<span style="${d===t?'color:var(--red)':''}">${esc(fd(d,{weekday:'narrow'}))}</span></div>`).join('')}</div>
 <div class="stats k3" style="--k:3;margin-bottom:0"><div class="stat"><b>${pd}<small>/7</small></b><span>Perfect days</span></div><div class="stat"><b>${ps}</b><span>All-habit streak</span></div><div class="stat"><b>${avg}<small>%</small></b><span>Average</span></div></div></section>`;
   const cards=hs.map(h=>`<a class="card tc" href="#trends/${encodeURIComponent(h.id)}" style="--c:${col(h.color)}" aria-label="${esc(h.name)}: open full analytics">${thead(h,hstats(h),true)}${heat6(h,false)}</a>`).join('');
   return head+sum+yearCal(hs)+`<h2 class="sec">Habits</h2><p class="hint" style="margin:-6px 2px 10px">Tap a habit to see its full analytics.</p><div class="tcards">${cards}</div>`;
 }
 function yearCal(hs){
-  const t=today(),dow=(pk(t).getDay()+6)%7,y0=add(t,-(7*52+dow)),L=[0,30,55,80,100],lc=k=>k?`color-mix(in srgb,var(--blue) ${L[k]}%,var(--fill))`:'var(--fill)';
+  const t=today(),dow=(pk(t).getDay()+6)%7,y0=add(t,-(7*52+dow)),L=[0,25,50,75,100];
   let perfect=0,any=0,run=0,best=0;
   const months=[...Array(53)].map((_,w)=>{const a=add(y0,w*7),p=add(a,-7);return `<span>${w===0||pk(a).getMonth()!==pk(p).getMonth()?esc(fd(a,{month:'short'})):''}</span>`}).join('');
   const cells=[...Array(53*7)].map((_,i)=>{const d=add(y0,i);if(d>t)return '<button class="fut" tabindex="-1" aria-hidden="true"></button>';
     const act=hs.filter(h=>active(h,d)),n=act.filter(h=>isDone(h,d)).length,all=act.length>0&&n===act.length;
-    const k=!act.length||!n?0:all?4:Math.max(1,Math.min(3,Math.ceil(n/act.length*3)));
+    const f=act.length?act.reduce((s,h)=>s+fr(h,d),0)/act.length:0;
     if(n)any++;if(all){perfect++;run++;if(run>best)best=run}else if(d!==t)run=0;
-    return `<button data-act="goto" data-k="${d}" class="${d===t?'today':''}" style="${k?`background:${lc(k)}`:''}" title="${esc(fd(d,{weekday:'short',month:'short',day:'numeric'}))}: ${act.length?`${n} of ${act.length} done`:'not tracking yet'}" aria-label="${esc(fd(d,{month:'long',day:'numeric'}))}: ${n} of ${act.length} habits done"></button>`}).join('');
-  return `<section class="card" style="--c:var(--blue);margin-top:14px"><div class="th"><div><h3>Past year</h3><p>All habits combined · tap a day to edit it</p></div></div>
+    return `<button data-act="goto" data-k="${d}" class="${wc(f,d===t)}" style="${f>0?`--f:${Math.round(f*100)}%`:''}" title="${esc(fd(d,{weekday:'short',month:'short',day:'numeric'}))}: ${act.length?`${n} of ${act.length} done`:'not tracking yet'}" aria-label="${esc(fd(d,{month:'long',day:'numeric'}))}: ${n} of ${act.length} habits done"></button>`}).join('');
+  return `<section class="card" style="--c:var(--gold);margin-top:14px"><div class="th"><div><h3>Past year</h3><p>All habits combined · each day fills like water · tap to edit</p></div></div>
 <div class="yscroll"><div class="ymo">${months}</div><div class="ygrid">${cells}</div></div>
-<div class="ylg">Less${L.map((_,k)=>`<i style="background:${lc(k)}"></i>`).join('')}All done</div>
+<div class="ylg">Less${L.map(x=>`<i class="${wc(x/100,false)}" style="--f:${x}%"></i>`).join('')}All done</div>
 <div class="stats k3" style="--k:3;margin-bottom:0"><div class="stat"><b>${perfect}</b><span>Perfect days</span></div><div class="stat"><b>${any}</b><span>Days with a habit</span></div><div class="stat"><b>${best}<small> ${best===1?'day':'days'}</small></b><span>Best all-done run</span></div></div></section>`}
 function thead(h,st,link){const g=goalOf(h);
   return `<div class="th"><span class="tile">${ico(h.icon)}</span><div><h3>${esc(h.name)}</h3><p>${h.type==='check'?'Daily check-off':`${fmt(g)} ${esc(unitFor(h.unit,g))} a day`}</p></div><span class="streak" title="Current streak">${ico('flame')}${st.cur}</span>${link?ico('right','chev'):''}</div>`}
+const wc=(f,td)=>(f>0&&f<1?'p ':f>=1?'full ':'')+(td?'today':'');
 function heat6(h,live){
   const t=today(),g=goalOf(h),dow=(pk(t).getDay()+6)%7,h0=add(t,-(7*25+dow));
   const months=[...Array(26)].map((_,w)=>{const a=add(h0,w*7),p=add(a,-7);return `<span>${w===0||pk(a).getMonth()!==pk(p).getMonth()?esc(fd(a,{month:'short'})):''}</span>`}).join('');
   const cells=[...Array(26*7)].map((_,i)=>{const d=add(h0,i);
     if(d>t)return live?'<button class="fut" tabindex="-1" aria-hidden="true"></button>':'<i class="fut"></i>';
-    const v=val(h,d),f=Math.min(1,v/g),bg=v>0?`background:color-mix(in srgb,var(--c) ${Math.round(28+72*f)}%,var(--fill))`:'';
-    if(!live)return `<i class="${d===t?'today':''}" style="${bg}"></i>`;
-    return `<button data-act="goto" data-k="${d}" class="${d===t?'today':''}" style="${bg}" title="${esc(fd(d,{weekday:'short',month:'short',day:'numeric'}))}: ${h.type==='check'?(v?'done':'not done'):esc(fmt(v)+' '+(h.unit||''))}" aria-label="${esc(fd(d,{month:'long',day:'numeric'}))}"></button>`}).join('');
+    const v=val(h,d),f=Math.min(1,v/g),cl=wc(f,d===t),bg=v>0?`--f:${Math.round(f*100)}%`:'';
+    if(!live)return `<i class="${cl}" style="${bg}"></i>`;
+    return `<button data-act="goto" data-k="${d}" class="${cl}" style="${bg}" title="${esc(fd(d,{weekday:'short',month:'short',day:'numeric'}))}: ${h.type==='check'?(v?'done':'not done'):esc(fmt(v)+' '+(h.unit||''))}" aria-label="${esc(fd(d,{month:'long',day:'numeric'}))}"></button>`}).join('');
   return `<p class="lbl">Last 6 months${live?' · tap a day to edit it':''}</p><div class="months">${months}</div><div class="heat"${live?'':' aria-hidden="true"'}>${cells}</div>`}
 function vDetail(h){
   const t=today(),st=hstats(h),g=goalOf(h),u=h.type==='check'?'days':(h.unit||''),M=mk(h),P=h.type==='page';
