@@ -208,7 +208,7 @@ a.tc:active{transform:scale(.98)}
 .tabs a.on{color:var(--blue);background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1))}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30;animation:fade .25s}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-height:94%;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:22px 22px 0 0;padding:6px 16px calc(28px + env(safe-area-inset-bottom,0px));animation:up .4s cubic-bezier(.2,.9,.3,1)}
-.grab{width:36px;height:5px;border-radius:3px;background:var(--ink3);margin:0 auto 2px}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--ink3);margin:2px auto 4px}
 .sh-head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;margin-bottom:6px}
 .sh-head h2{font-size:17px;font-weight:700;margin:0;text-align:center}
 .sh-head .link:first-child{justify-self:start}
@@ -225,63 +225,6 @@ a.tc:active{transform:scale(.98)}
 @keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 @keyframes up{from{transform:translateY(100%)}}
 @keyframes fade{from{opacity:0}}
-/* HIG PASS (Apple Human Interface Guidelines, Liquid Glass era)
-   - Liquid Glass only on the control layer: tab bar, toolbar button, sheet buttons. Content stays solid.
-   - iOS text styles at the default size: Large Title 34 bold, Title 2 22 bold, Headline 17 semibold, Body 17, Subheadline 15, Footnote 13
-   - Semantic label colours, flat inset-grouped cards, capsule buttons, 44pt hit targets, scroll edge effects */
-:root{--ink2:light-dark(rgba(60,60,67,.6),rgba(235,235,245,.6));--ink3:light-dark(rgba(60,60,67,.3),rgba(235,235,245,.3));--sep:light-dark(rgba(60,60,67,.2),rgba(84,84,88,.6));
-  --glass:light-dark(rgba(255,255,255,.55),rgba(38,38,42,.55));--rim:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.22));
-  --gshadow:0 10px 30px -8px light-dark(rgba(0,0,0,.16),rgba(0,0,0,.6)),0 1px 3px light-dark(rgba(0,0,0,.06),rgba(0,0,0,.35))}
-body{letter-spacing:-.024em;line-height:1.29}
-h1{font-size:34px;font-weight:700;letter-spacing:.011em;line-height:1.2}
-.date{font-size:15px;font-weight:600;letter-spacing:-.016em}
-.sec{font-size:22px;font-weight:700;letter-spacing:-.012em;margin:28px 4px 10px}
-h3{font-weight:600}
-.num,.stat b,.legend .lv,.hero-h b,.streak,.qb,.big{font-weight:700}
-.qb.ghost{font-weight:600}
-.card,.hb{box-shadow:none;border-radius:26px}
-.hb.done{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 86%,#fff),var(--c) 60%);box-shadow:none}
-.hb.done::after{opacity:.6}
-.tile{box-shadow:none;border-radius:12px}
-.tile.lg{border-radius:22px;box-shadow:none}
-.stat{border-radius:14px}
-.group{border-radius:26px}
-.note{border-radius:18px}
-.btn{border-radius:999px;min-height:50px}
-.btn.primary{background:var(--c,var(--blue));box-shadow:none}
-.chip,.qb{min-height:44px;border-radius:22px;padding:6px 16px}
-.pm{width:44px;height:44px}
-.pm.add{box-shadow:none}
-.pill{border-radius:12px}
-.pill.on:not(.done .pill){background:var(--c)}
-.chk{width:44px;height:44px}
-.back{min-height:44px}
-.seg{border-radius:999px;padding:3px}
-.seg button{border-radius:999px;min-height:36px}
-.seg button.on{box-shadow:0 3px 10px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
-.meter{height:8px;border-radius:4px}
-.meter i{background:var(--c);border-radius:4px}
-.bars i{background:var(--c)}
-.tabs,.glassbtn,.gbtn{background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(1.9);backdrop-filter:blur(14px) saturate(1.9);box-shadow:inset 0 0 0 .5px var(--rim),inset 0 1.5px 1px -1px var(--rim),var(--gshadow)}
-.glassbtn{width:44px;height:44px}
-.tabs{width:min(330px,calc(100% - 40px));padding:4px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
-.tabs a{min-height:54px;font-size:10px;font-weight:600;letter-spacing:0;gap:3px}
-.tabs a .i{width:26px;height:26px}
-.tabs a.on{background:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.13))}
-.i.f{fill:currentColor;stroke:none}
-.edge{position:fixed;left:0;right:0;z-index:15;pointer-events:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.edge.t{top:0;height:calc(env(safe-area-inset-top,0px) + 20px);background:linear-gradient(var(--bg),transparent);-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
-.edge.b{bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 100px);background:linear-gradient(to top,color-mix(in srgb,var(--bg) 75%,transparent),transparent);-webkit-mask-image:linear-gradient(to top,#000 30%,transparent);mask-image:linear-gradient(to top,#000 30%,transparent)}
-.sheet{left:8px;right:8px;bottom:8px;border-radius:38px;padding:10px 18px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px -10px rgba(0,0,0,.25)}
-.sh-head{min-height:56px;margin-bottom:4px}
-.sh-head h2{font-weight:600}
-.gbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
-.gbtn .i{width:20px;height:20px;stroke-width:2.6}
-.gbtn.pri{background:var(--c,var(--blue));color:#fff;box-shadow:inset 0 1.5px 1px -1px rgba(255,255,255,.6),var(--gshadow)}
-.gbtn:disabled{opacity:.35;cursor:default}
-.sh-head .gbtn:first-child{justify-self:start}
-.sh-head .gbtn:last-child{justify-self:end}
-#toast{border-radius:999px}
 @media(min-width:700px){.sheet{left:50%;right:auto;bottom:auto;top:50%;width:520px;max-height:88%;transform:translate(-50%,-50%);border-radius:22px;padding:12px 20px 24px;animation:fade .2s}.grab{display:none}}
 @media(min-width:900px){.tgrid{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:28px;align-items:start}.side{position:sticky;top:14px}.hero-b{grid-template-columns:1fr;justify-items:center}.hero .rg{width:240px}.legend{width:100%;grid-template-columns:1fr 1fr;gap:14px 18px}.tgrid .sec{margin-top:70px}.tcards{grid-template-columns:1fr 1fr}.narrow{max-width:660px;margin:0 auto}}
 @media(max-width:560px){.stats{--k:2}.stats.k3{--k:3}.stats.k6{--k:2}}
@@ -290,12 +233,11 @@ h3{font-weight:600}
 </style>
 </head>
 <body>
-<div class="edge t" aria-hidden="true"></div><div class="edge b" aria-hidden="true"></div>
 <main class="wrap" id="view"><div class="top"><div><div class="date">Daily habits</div><h1>Today</h1></div></div><p class="note">Loading your habits…</p></main>
 <nav class="tabs" aria-label="Sections">
-<a href="#today" data-t="today"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:3"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.6"/></svg>Today</a>
-<a href="#trends" data-t="trends"><svg class="i f" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="11" width="4.6" height="9.5" rx="1.6"/><rect x="9.7" y="3.5" width="4.6" height="17" rx="1.6"/><rect x="15.9" y="7.5" width="4.6" height="13" rx="1.6"/></svg>Trends</a>
-<a href="#habits" data-t="habits"><svg class="i f" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.1"/><circle cx="5" cy="12" r="2.1"/><circle cx="5" cy="18" r="2.1"/><rect x="9" y="4.9" width="12" height="2.3" rx="1.15"/><rect x="9" y="10.9" width="12" height="2.3" rx="1.15"/><rect x="9" y="16.9" width="12" height="2.3" rx="1.15"/></svg>Habits</a>
+<a href="#today" data-t="today"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg>Today</a>
+<a href="#trends" data-t="trends"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5"/></svg>Trends</a>
+<a href="#habits" data-t="habits"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Habits</a>
 </nav>
 <div id="sheet"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -322,7 +264,7 @@ bed:'<path d="M3 19V6M3 14h18v5M21 14v-2.5A2.5 2.5 0 0 0 18.5 9H11v5"/><circle c
 pen:'<path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/><path d="M14 7l3 3"/>',
 music:'<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
 cup:'<path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/>',
-clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',plus:'<path d="M12 5v14M5 12h14"/>',xmark:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>'};
+clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',plus:'<path d="M12 5v14M5 12h14"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>'};
 const PICK=['star','moon','book','drop','dumbbell','walk','heart','leaf','sun','flame','bed','pen','music','cup'];
 const ico=(k,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||IC.star}</svg>`;
 const pad=n=>String(n).padStart(2,'0');
@@ -397,7 +339,7 @@ function card(h,k){
   const num=`<div class="num">${fmt(n)}<small>/${fmt(g)}</small></div>`;
   if(h.type==='check')ctl=`<button class="chk" data-act="toggle" data-h="${id}" aria-pressed="${d}" aria-label="${nm} done">${ico('check')}</button>`;
   else if(h.type==='page'){const c=curPg(h,k),T=tot(h),q=(h.quick||[]).length?h.quick:[1];ctl=num;
-    ex=`<div class="meter"><i style="width:${Math.min(100,c/T*100)}%"></i></div><div class="mcap"><span>${c?`Page ${fmt(c)} of ${fmt(T)}`:'Starting from page 1'}</span><span>${Math.floor(c/T*100)}% · ${fmt(T-c)} to go</span></div><div class="quick">${q.map(x=>`<button class="qb" data-act="pg" data-h="${id}" data-n="${+x}" aria-label="Forward ${fmt(+x)} ${unitFor('pages',+x)}">+${fmt(+x)}</button>`).join('')}<button class="qb ghost" data-act="log" data-h="${id}">Set Page</button></div>`}
+    ex=`<div class="meter"><i style="width:${Math.min(100,c/T*100)}%"></i></div><div class="mcap"><span>${c?`Page ${fmt(c)} of ${fmt(T)}`:'Starting from page 1'}</span><span>${Math.floor(c/T*100)}% · ${fmt(T-c)} to go</span></div><div class="quick">${q.map(x=>`<button class="qb" data-act="pg" data-h="${id}" data-n="${+x}" aria-label="Forward ${fmt(+x)} ${unitFor('pages',+x)}">+${fmt(+x)}</button>`).join('')}<button class="qb ghost" data-act="log" data-h="${id}">Set page</button></div>`}
   else if((h.labels||[]).length){const m=mask(h,k),q=lateM(h,k),M=mk(h);ctl=num;
     ex=`<div class="chips">${h.labels.map((l,i)=>{const on=m>>i&1,lt=M&&(q>>i&1);return `<button class="chip ${on?'on':''} ${lt?'late':''}" data-act="chip" data-h="${id}" data-i="${i}" aria-pressed="${!!on}" aria-label="${esc(l)}${on?(lt?', made up':(M?', on time':', done')):''}"><span class="dot">${lt?ico('clock'):on?ico('check'):''}</span>${esc(l)}</button>`}).join('')}</div>${M?'<div class="chipkey"><span><i></i>Tap once: on time</span><span><i class="o"></i>Twice: made up</span></div>':''}`}
   else if(seg(h)){ctl=`<div class="ctr"><button class="pm" data-act="add" data-h="${id}" data-n="-1" aria-label="Remove one">&minus;</button><button class="pm add" data-act="add" data-h="${id}" data-n="1" aria-label="Add one">+</button></div>`;
@@ -411,7 +353,7 @@ function banner(){
   if(S.mode==='demo')return '<p class="note">Preview with sample data. Nothing here is saved. Open the published page while signed in to Claude to track for real.</p>';
   if(S.err)return `<p class="note">Couldn’t load your saved habits${S.err===true?'':` (${esc(S.err)})`}. Reload the page to try again.</p>`;
   if(S.slow)return '<p class="note">Can’t reach your saved data yet. What you log will save once the connection is back.</p>';
-  if(desk?.fs&&S.bk==='prompt')return '<p class="note">Backups are paused until you allow file access again. <button class="link" data-act="bk">Allow Backups</button></p>';
+  if(desk?.fs&&S.bk==='prompt')return '<p class="note">Backups are paused until you allow file access again. <button class="link" data-act="bk">Allow backups</button></p>';
   return '';
 }
 
@@ -425,9 +367,9 @@ function vToday(){
   const head=`<div class="top"><div><div class="date">${esc(sub)}</div><h1>${esc(title)}</h1></div><button class="glassbtn" data-act="new" aria-label="New habit">${ico('plus')}</button></div>`;
   const week=`<div class="week">${wk.map(d=>`<button class="wd ${d===k?'sel':''} ${d===t?'now':''}" data-act="day" data-k="${d}" aria-label="${esc(fd(d,{weekday:'long',month:'long',day:'numeric'}))}" aria-pressed="${d===k}"><small>${esc(fd(d,{weekday:'narrow'}))}</small>${mini(hs,d,34,'w'+d)}<b>${pk(d).getDate()}</b></button>`).join('')}</div>`;
   if(S.mode==='loading')return head+'<p class="note">Loading your habits…</p>';
-  if(!hs.length)return head+`<div class="card empty"><div class="pv">${rings([{f:0,c:'var(--blue)',id:'e'}],120,16,0,'e')}</div><h3 style="justify-content:center">No habits yet</h3><p>Add something you want to do every day.</p><button class="btn primary inline" data-act="new">New Habit</button></div>`;
+  if(!hs.length)return head+`<div class="card empty"><div class="pv">${rings([{f:0,c:'var(--blue)',id:'e'}],120,16,0,'e')}</div><h3 style="justify-content:center">No habits yet</h3><p>Add something you want to do every day.</p><button class="btn primary inline" data-act="new">New habit</button></div>`;
   const n=Math.min(hs.length,6),size=220,w=Math.min(26,Math.floor((size/2-14)/n)-3);
-  const hero=`<section class="hero" aria-label="Progress rings"><div class="hero-h"><span>${k===t?'Today’s rings':'Rings'}</span><b>${pct}<small>%</small></b></div><div class="hero-b">${rings(items(hs.slice(0,6),k),size,w,3,'h'+k,.2)}<ul class="legend">${hs.map(h=>`<li style="--c:${col(h.color)}"><span class="ln">${esc(h.name)}</span><span class="lv">${h.type==='check'?(isDone(h,k)?'Done':'Not yet'):(goalOf(h)>1?`${fmt(val(h,k))}<small>/${fmt(goalOf(h))} ${esc(h.unit||'')}</small>`:`${fmt(val(h,k))}<small> ${esc(unitFor(h.unit,val(h,k)))}</small>`)}</span></li>`).join('')}</ul></div><div class="hero-f"><span><b>${done} of ${hs.length}</b> ${done===hs.length?'done · every ring closed':'habits done'}</span>${k!==t?'<button class="link" data-act="today">Back to Today</button>':''}</div></section>`;
+  const hero=`<section class="hero" aria-label="Progress rings"><div class="hero-h"><span>${k===t?'Today’s rings':'Rings'}</span><b>${pct}<small>%</small></b></div><div class="hero-b">${rings(items(hs.slice(0,6),k),size,w,3,'h'+k,.2)}<ul class="legend">${hs.map(h=>`<li style="--c:${col(h.color)}"><span class="ln">${esc(h.name)}</span><span class="lv">${h.type==='check'?(isDone(h,k)?'Done':'Not yet'):(goalOf(h)>1?`${fmt(val(h,k))}<small>/${fmt(goalOf(h))} ${esc(h.unit||'')}</small>`:`${fmt(val(h,k))}<small> ${esc(unitFor(h.unit,val(h,k)))}</small>`)}</span></li>`).join('')}</ul></div><div class="hero-f"><span><b>${done} of ${hs.length}</b> ${done===hs.length?'done · every ring closed':'habits done'}</span>${k!==t?'<button class="link" data-act="today">Back to today</button>':''}</div></section>`;
   return `<div class="tgrid"><div class="side">${head}${banner()}${week}${hero}</div><div><h2 class="sec">Habits</h2><div class="list">${hs.map(h=>card(h,k)).join('')}</div></div></div>`;
 }
 
@@ -517,7 +459,7 @@ function vHabits(){
   const sub=h=>h.type==='check'?'Check off daily':h.type==='page'?`${fmt(goalOf(h))} ${unitFor('pages',goalOf(h))} a day · by page number`:`${fmt(goalOf(h))} ${esc(unitFor(h.unit,goalOf(h)))} a day`+((h.labels||[]).length?' · each one named':'');
   const row=(h,i,n)=>`<div class="row" style="--c:${col(h.color)}"><span class="tile sm">${ico(h.icon)}</span><button class="rt" data-act="edit" data-h="${esc(h.id)}"><span>${esc(h.name)}</span><small>${sub(h)}</small></button>${n?`<button class="mv" data-act="up" data-h="${esc(h.id)}" ${i?'':'disabled'} aria-label="Move ${esc(h.name)} up">${ico('up')}</button><button class="mv" data-act="down" data-h="${esc(h.id)}" ${i<n-1?'':'disabled'} aria-label="Move ${esc(h.name)} down">${ico('down')}</button>`:''}</div>`;
   return `<div class="narrow"><div class="top"><div><div class="date">${hs.length} active</div><h1>Habits</h1></div><button class="glassbtn" data-act="new" aria-label="New habit">${ico('plus')}</button></div>${banner()}
-${hs.length?`<div class="group">${hs.map((h,i)=>row(h,i,hs.length)).join('')}</div>`:'<div class="card empty"><p>No habits yet.</p><button class="btn primary inline" data-act="new">New Habit</button></div>'}
+${hs.length?`<div class="group">${hs.map((h,i)=>row(h,i,hs.length)).join('')}</div>`:'<div class="card empty"><p>No habits yet.</p><button class="btn primary inline" data-act="new">New habit</button></div>'}
 ${ar.length?`<p class="ghead">Archived</p><div class="group">${ar.map(h=>row(h,0,0)).join('')}</div>`:''}
 ${bkCard()}<p class="foot">Tap a habit to edit it. Your log syncs to every device where you open this page.</p></div>`;
 }
@@ -574,32 +516,32 @@ function sheet(){
   const el=$('#sheet');if(!S.sheet){el.innerHTML='';return}
   if(S.sheet==='log'){const h=S.habits[S.logH];if(!h){S.sheet=null;return sheet()}const k=S.sel,t=today();
     if(h.type==='page'){const p=prevPg(h,k),c=pgOn(h,k),T=tot(h);
-    el.innerHTML=`<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" style="--c:${col(h.color)}"><div class="grab"></div><div class="sh-head"><button class="gbtn" data-act="close" aria-label="Cancel">${ico('xmark')}</button><h2 id="sh-t">${esc(h.name)}</h2><span></span></div>
+    el.innerHTML=`<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" style="--c:${col(h.color)}"><div class="grab"></div><div class="sh-head"><button class="link" data-act="close">Cancel</button><h2 id="sh-t">${esc(h.name)}</h2><span></span></div>
 <div class="pv"><span class="tile lg">${ico(h.icon)}</span></div>
 <p class="now">${c?`${k===t?'Today':'That day'}: page <b>${fmt(c)}</b> · ${fmt(readFrom(h,p,c))} ${unitFor('pages',readFrom(h,p,c))} read`:p?`Last time you reached page <b>${fmt(p)}</b>`:'Starting from the beginning'}</p>
 <div class="group"><div class="row"><label for="l-n">Page you’re on</label><input id="l-n" class="big" type="number" inputmode="numeric" min="1" max="${T}" step="1" placeholder="${fmt(Math.min(T,p+1))}" value="${c||''}"><span style="color:var(--ink2)">of ${fmt(T)}</span></div></div>
-<div class="acts"><button class="btn primary" data-act="pgset">Save Page</button>${c?`<button class="btn" data-act="pgclear">Clear ${k===t?'Today':'That Day'}</button>`:''}</div></div>`;
+<div class="acts"><button class="btn primary" data-act="pgset">Save page</button>${c?`<button class="btn" data-act="pgclear">Clear ${k===t?'today':'that day'}</button>`:''}</div></div>`;
     setTimeout(()=>$('#l-n')?.focus(),350);return}
-    el.innerHTML=`<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" style="--c:${col(h.color)}"><div class="grab"></div><div class="sh-head"><button class="gbtn" data-act="close" aria-label="Cancel">${ico('xmark')}</button><h2 id="sh-t">${esc(h.name)}</h2><span></span></div>
+    el.innerHTML=`<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" style="--c:${col(h.color)}"><div class="grab"></div><div class="sh-head"><button class="link" data-act="close">Cancel</button><h2 id="sh-t">${esc(h.name)}</h2><span></span></div>
 <div class="pv"><span class="tile lg">${ico(h.icon)}</span></div>
 <p class="now">${k===t?'Today so far':esc(fd(k,{weekday:'short',month:'short',day:'numeric'}))+' so far'}: <b>${fmt(val(h,k))} ${esc(unitFor(h.unit,val(h,k)))}</b> of ${fmt(goalOf(h))}</p>
 <div class="group"><div class="row"><input id="l-n" class="big" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="Amount"><span style="color:var(--ink2)">${esc(h.unit||'')}</span></div></div>
-<div class="acts"><button class="btn primary" data-act="logadd">Add to ${k===t?'Today':'That Day'}</button><button class="btn" data-act="logset">Set as Total</button></div></div>`;
+<div class="acts"><button class="btn primary" data-act="logadd">Add to ${k===t?'today':'that day'}</button><button class="btn" data-act="logset">Set as the total</button></div></div>`;
     setTimeout(()=>$('#l-n')?.focus(),350);return}
   const f=S.form,cnt=f.type==='count';
   el.innerHTML=`<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" style="--c:${col(f.color)}"><div class="grab"></div>
-<div class="sh-head"><button class="gbtn" data-act="close" aria-label="Cancel">${ico('xmark')}</button><h2 id="sh-t">${f.id?'Edit Habit':'New Habit'}</h2><button class="gbtn pri" id="f-save" data-act="save" aria-label="${f.id?'Done':'Add habit'}" ${f.name.trim()?'':'disabled'}>${ico('check')}</button></div>
+<div class="sh-head"><button class="link" data-act="close">Cancel</button><h2 id="sh-t">${f.id?'Edit Habit':'New Habit'}</h2><button class="link" id="f-save" data-act="save" ${f.name.trim()?'':'disabled'}>${f.id?'Done':'Add'}</button></div>
 <div class="pv"><span class="tile lg">${ico(f.icon)}</span></div>
 <div class="group form"><div class="row"><input id="f-name" class="full" placeholder="Habit name" value="${esc(f.name)}" maxlength="40" autocomplete="off" aria-label="Habit name"></div></div>
 <p class="ghead">Track it by</p>
-<div class="seg" role="group" aria-label="Track it by">${[['check','Check Off'],['count','Count'],['page','Page Number']].map(([v,l])=>`<button data-act="type" data-v="${v}" class="${f.type===v?'on':''}" aria-pressed="${f.type===v}">${l}</button>`).join('')}</div>
+<div class="seg" role="group" aria-label="Track it by">${[['check','Check off'],['count','Count'],['page','Page number']].map(([v,l])=>`<button data-act="type" data-v="${v}" class="${f.type===v?'on':''}" aria-pressed="${f.type===v}">${l}</button>`).join('')}</div>
 ${f.type==='page'?`<div class="group form" style="margin-top:12px"><div class="row"><label for="f-goal">Daily goal (pages)</label><input id="f-goal" type="number" inputmode="decimal" min="1" step="any" value="${esc(f.goal)}"></div><div class="row"><label for="f-total">Last page</label><input id="f-total" type="number" inputmode="numeric" min="1" step="1" value="${esc(f.total)}"></div><div class="row"><label for="f-start">Starting page</label><input id="f-start" type="number" inputmode="numeric" min="0" step="1" value="${esc(f.startPage)}"></div><div class="row"><label for="f-quick">Quick add</label><input id="f-quick" placeholder="e.g. 1, 5" value="${esc(f.quickTxt)}" autocomplete="off"></div></div>
 <p class="hint">Log the page number you’ve reached instead of a count. Pages read is how far you moved since your last entry. Starting page is where you were before you began tracking: leave it at 0 to start from the beginning. Going past the last page starts a new reading from page 1.</p>`:''}
 ${cnt?`<div class="group form" style="margin-top:12px"><div class="row"><label for="f-goal">Daily goal</label><input id="f-goal" type="number" inputmode="decimal" min="1" step="any" value="${esc(f.goal)}"></div><div class="row"><label for="f-unit">Unit</label><input id="f-unit" placeholder="cups, pages" value="${esc(f.unit)}" maxlength="20" autocomplete="off"></div><div class="row"><label for="f-quick">Quick add</label><input id="f-quick" placeholder="e.g. 1, 5" value="${esc(f.quickTxt)}" autocomplete="off"></div><div class="row"><label for="f-labels">Names</label><input id="f-labels" placeholder="Optional" value="${esc(f.labelsTxt)}" autocomplete="off"></div><div class="row"><label id="f-mk-l">On time or made up</label><button class="tgl" role="switch" aria-labelledby="f-mk-l" aria-checked="${!!f.makeup}" data-act="mk"></button></div></div>
 <p class="hint">Goals of 2 to 12 with no quick add show one tap per unit, like cups. Quick add gives buttons such as +10 for bigger numbers. Names (comma separated, like Fajr, Dhuhr) turn each one into its own chip and set the goal to how many names there are. With On time or made up switched on, tapping a named chip a second time marks it as made up.</p>`:''}
 <p class="ghead">Color</p><div class="group swatches">${Object.keys(PAL).map(c=>`<button class="sw ${c===f.color?'on':''}" style="--c:${col(c)}" data-act="color" data-v="${c}" aria-label="${c}" aria-pressed="${c===f.color}"></button>`).join('')}</div>
 <p class="ghead">Icon</p><div class="group icons">${PICK.map(i=>`<button class="${i===f.icon?'on':''}" data-act="icon" data-v="${i}" aria-label="${i}" aria-pressed="${i===f.icon}">${ico(i)}</button>`).join('')}</div>
-${f.id?`<div class="acts"><button class="btn" data-act="archive">${f.archived?'Restore Habit':'Archive Habit'}</button><button class="btn danger" data-act="del">${S.arm?'Tap Again to Delete It and Its History':'Delete Habit'}</button></div>`:''}</div>`;
+${f.id?`<div class="acts"><button class="btn" data-act="archive">${f.archived?'Restore habit':'Archive habit'}</button><button class="btn danger" data-act="del">${S.arm?'Tap again to delete it and its history':'Delete habit'}</button></div>`:''}</div>`;
 }
 function close(){S.sheet=null;S.form=null;sheet()}
 function save(){
@@ -691,7 +633,7 @@ async function backup(manual){
       const res=await Promise.race([desk.permissions.request(['full-access']).then(m=>m['full-access']),new Promise(ok=>setTimeout(()=>ok('timeout'),20000))]).finally(()=>{S.bkBusy=false});
       S.bk=res==='timeout'?await desk.permissions.state('full-access').catch(()=>'prompt'):res;
       if(S.bk!=='granted'){S.bkErr=res==='timeout'?'No answer from the permission dialog.':S.bk==='prompt'?'The permission dialog didn’t open.':S.bk==='denied'?'File access was turned down.':'This app isn’t allowed file access right now.';
-        toast(S.bkErr+' Try Open Permissions.');render();return}}
+        toast(S.bkErr+' Try Open permissions.');render();return}}
     PC=null;const data=bkData(),json=JSON.stringify(data,null,1),t=today(),wk=add(t,-((pk(t).getDay()+6)%7)),n=Object.keys(data.days).length;
     await desk.fs.mkdir(BK+'/weekly',{recursive:true});
     const old=await desk.fs.readFile(BK+'/habits-latest.json','utf8').then(x=>Object.keys(JSON.parse(x).days||{}).length).catch(()=>0);
@@ -707,15 +649,15 @@ async function backup(manual){
 const autoBk=()=>{if(!desk?.fs)return;clearTimeout(bkT);bkT=setTimeout(()=>backup(false),3000)};
 const ago=ts=>{const m=Math.round((Date.now()-ts)/60000);return m<1?'just now':m<60?`${m} min ago`:new Date(ts).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
 function bkCard(){
-  if(!S.bk)return '';let body='',btn='';const perm='<button class="btn inline" data-act="bkperm">Open Permissions</button>';
+  if(!S.bk)return '';let body='',btn='';const perm='<button class="btn inline" data-act="bkperm">Open permissions</button>';
   if(S.bkBusy){body='Waiting for you to allow file access. Look for a dialog from Claude.';btn=perm}
-  else if(S.bk==='install'){body='Install this tracker as a Mac app and it saves a backup into your Habit Track folder every time you log, plus one copy per week.';btn='<button class="btn primary inline" data-act="install">Install as Mac App</button>'}
-  else if(S.bk==='installed'){body='The Mac app is installed on this computer. It backs up into your Habit Track folder whenever it’s open.';btn=desk?.install?.open?'<button class="btn inline" data-act="openapp">Open the App</button>':''}
+  else if(S.bk==='install'){body='Install this tracker as a Mac app and it saves a backup into your Habit Track folder every time you log, plus one copy per week.';btn='<button class="btn primary inline" data-act="install">Install as Mac app</button>'}
+  else if(S.bk==='installed'){body='The Mac app is installed on this computer. It backs up into your Habit Track folder whenever it’s open.';btn=desk?.install?.open?'<button class="btn inline" data-act="openapp">Open the app</button>':''}
   else if(S.bk==='elsewhere')body='Backups are saved by the Mac app on your computer. Everything you log here is included.';
-  else if(S.bk==='granted'){body=`Saved to Documents › Claude › Habit Track › backups after every log, with one copy kept per week.<br>${S.bkErr?'':S.bkLast?'Last backup '+ago(S.bkLast)+'.':'Backing up shortly…'}`;btn='<button class="btn primary inline" data-act="bk">Back Up Now</button><button class="btn inline" data-act="bkshow">Show in Finder</button>'}
-  else if(S.bk==='prompt'){body='Allow file access so the app can save backups into your Habit Track folder. It asks again after each update to the app.';btn='<button class="btn primary inline" data-act="bk">Allow and Back Up</button>'+perm}
+  else if(S.bk==='granted'){body=`Saved to Documents › Claude › Habit Track › backups after every log, with one copy kept per week.<br>${S.bkErr?'':S.bkLast?'Last backup '+ago(S.bkLast)+'.':'Backing up shortly…'}`;btn='<button class="btn primary inline" data-act="bk">Back up now</button><button class="btn inline" data-act="bkshow">Show in Finder</button>'}
+  else if(S.bk==='prompt'){body='Allow file access so the app can save backups into your Habit Track folder. It asks again after each update to the app.';btn='<button class="btn primary inline" data-act="bk">Allow and back up</button>'+perm}
   else if(S.bk==='denied'){body='File access is turned off, so backups can’t be saved. Turn on full access in permissions.';btn=perm}
-  else{body='File access isn’t available for this app right now. Try Open Permissions, or quit the app and open it again.';btn=perm}
+  else{body='File access isn’t available for this app right now. Try Open permissions, or quit the app and open it again.';btn=perm}
   const err=S.bkErr&&!S.bkBusy?`<p class="bkt" style="color:var(--red)">${esc(S.bkErr)}</p>`:'';
   return `<h2 class="sec">Backups</h2><div class="card"><p class="bkt">${body}</p>${err}${btn?`<div class="bkb">${btn}</div>`:''}</div>`}
 function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
