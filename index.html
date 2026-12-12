@@ -348,7 +348,9 @@ h3{font-size:19px}
 .xrow>span{color:var(--ink2);font-size:13px;white-space:nowrap}
 .xrow .chev{width:18px;height:18px;color:var(--ink3);flex:none}
 .pbt{margin-left:8px;font-size:11px;color:#1f1b17;background:var(--gold);border-radius:6px;padding:1px 6px;font-weight:600;vertical-align:1px}
-.lap{opacity:1!important}
+.tipsh{opacity:.75}
+.tipsh.mv{animation:tsh .35s .7s both}
+@keyframes tsh{from{opacity:0}to{opacity:.75}}
 @media(min-width:700px){.sheet{left:50%;right:auto;bottom:auto;top:50%;width:520px;max-height:88%;transform:translate(-50%,-50%);border-radius:22px;padding:12px 20px 24px;animation:fade .2s}.grab{display:none}}
 @media(min-width:900px){.tgrid{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:28px;align-items:start}.side{position:sticky;top:14px}.hero-b{grid-template-columns:1fr;justify-items:center}.hero .rg{width:240px}.legend{width:100%;grid-template-columns:1fr 1fr;gap:14px 18px}.tgrid .sec{margin-top:70px}.tcards{grid-template-columns:1fr 1fr}.narrow{max-width:660px;margin:0 auto}}
 @media(max-width:560px){.stats{--k:2}.stats.k3{--k:3}.stats.k6{--k:2}}
@@ -445,11 +447,18 @@ const dayFr=k=>{const hs=list().filter(h=>active(h,k));if(!hs.length)return 0;co
 const seg=h=>h.type==='count'&&!(h.labels||[]).length&&goalOf(h)>=2&&goalOf(h)<=12&&!(h.quick||[]).some(x=>+x!==1);
 
 function rings(items,size,w,gap,kp,track=.22){
-  const c=size/2;let defs='',o='';
-  items.forEach((it,i)=>{const r=c-w/2-i*(w+gap);if(r<w)return;const C=2*Math.PI*r,g=('g'+kp+it.id).replace(/[^\w-]/g,'_');
-    defs+=`<linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,${it.c} 62%,#fff)"/><stop offset="1" style="stop-color:${it.c}"/></linearGradient>`;
-    o+=`<circle cx="${c}" cy="${c}" r="${r}" fill="none" style="stroke:${it.c};stroke-opacity:${track}" stroke-width="${w}"/><circle class="arc" data-k="${esc(kp+it.id)}" data-f="${it.f}" data-c="${C}" cx="${c}" cy="${c}" r="${r}" fill="none" stroke="url(#${g})" style="${it.f>0?'':'opacity:0'}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,it.f))}" transform="rotate(-90 ${c} ${c})"/>`;
-    if(it.f>1)o+=`<circle class="arc lap" data-k="${esc(kp+it.id+'L')}" data-f="${it.f-1}" data-c="${C}" cx="${c}" cy="${c}" r="${r}" fill="none" style="stroke:color-mix(in srgb,${it.c} 45%,#fff)" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(2-it.f)}" transform="rotate(-90 ${c} ${c})"/>`});
+  const c=size/2,L=(x,p)=>`color-mix(in srgb,${x} ${p}%,#fff)`;let defs='',o='';
+  items.forEach((it,i)=>{const r=c-w/2-i*(w+gap);if(r<w)return;const C=2*Math.PI*r,g=('g'+kp+it.id).replace(/[^\w-]/g,'_'),P=t=>[(c+r*Math.sin(t)).toFixed(2),(c-r*Math.cos(t)).toFixed(2)];
+    const e=P(Math.PI+.03);
+    const grad=(id,a,m,b)=>`<linearGradient id="${id}a" gradientUnits="userSpaceOnUse" x1="${c}" y1="${c-r}" x2="${c}" y2="${c+r}"><stop offset="0" style="stop-color:${a}"/><stop offset="1" style="stop-color:${m}"/></linearGradient><linearGradient id="${id}b" gradientUnits="userSpaceOnUse" x1="${c}" y1="${c+r}" x2="${c}" y2="${c-r}"><stop offset="0" style="stop-color:${m}"/><stop offset="1" style="stop-color:${b}"/></linearGradient>`;
+    const ring=(id,a)=>`<path d="M${c} ${c-r}A${r} ${r} 0 1 1 ${e[0]} ${e[1]}" fill="none" stroke="url(#${id}a)" stroke-width="${w}"/><path d="M${c} ${c+r}A${r} ${r} 0 0 1 ${c} ${c-r}" fill="none" stroke="url(#${id}b)" stroke-width="${w}"/><circle cx="${c}" cy="${c-r}" r="${w/2}" style="fill:${a}"/>`;
+    const mask=(id,k,f)=>`<mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="${size}" height="${size}"><circle class="arc" data-k="${esc(k)}" data-f="${f}" data-c="${C}" cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#fff" style="${f>0?'':'opacity:0'}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,f))}" transform="rotate(-90 ${c} ${c})"/></mask>`;
+    const c0=`color-mix(in srgb,${it.c} 78%,#000)`,c1=L(it.c,80);
+    defs+=grad(g,c0,it.c,c1)+mask(g,kp+it.id,it.f);
+    o+=`<circle cx="${c}" cy="${c}" r="${r}" fill="none" style="stroke:${it.c};stroke-opacity:${track}" stroke-width="${w}"/><g mask="url(#${g}m)">${ring(g,c0)}</g>`;
+    if(it.f>1){const gl=g+'L',f2=Math.min(1,it.f-1),k2=kp+it.id+'L',s=P(2*Math.PI*f2+Math.min(.3,w/r*.55)),mv=!RM&&prevF[k2]!==f2;
+      defs+=grad(gl,c1,L(it.c,66),L(it.c,54))+mask(gl,k2,f2)+`<filter id="${gl}f" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="${Math.max(.8,w*.3).toFixed(2)}"/></filter>`;
+      o+=`<circle class="tipsh${mv?' mv':''}" cx="${s[0]}" cy="${s[1]}" r="${w/2}" fill="#000" filter="url(#${gl}f)"/><g mask="url(#${gl}m)">${ring(gl,c1)}</g>`}});
   return `<svg class="rg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true"><defs>${defs}</defs>${o}</svg>`;
 }
 const items=(hs,k)=>hs.map(h=>({f:frx(h,k),c:col(h.color),id:h.id}));
