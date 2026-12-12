@@ -349,6 +349,10 @@ h3{font-size:19px}
 .xrow .chev{width:18px;height:18px;color:var(--ink3);flex:none}
 .pbt{margin-left:8px;font-size:11px;color:#1f1b17;background:var(--gold);border-radius:6px;padding:1px 6px;font-weight:600;vertical-align:1px}
 .tipsh{opacity:.75}
+.pset{min-height:40px;min-width:40px;padding:4px 10px;border-radius:12px;background:rgba(31,27,23,.3);color:var(--ink);font-family:var(--serif);font-size:17px;display:inline-flex;align-items:center;justify-content:center;gap:2px}
+.pset.old{opacity:.7;font-size:14px;font-family:inherit}
+.pset.again{background:transparent;box-shadow:inset 0 0 0 1.4px rgba(239,231,218,.55)}
+.pset.again .i{width:14px;height:14px}
 .tipsh.mv{animation:tsh .35s .7s both}
 @keyframes tsh{from{opacity:0}to{opacity:.75}}
 @media(min-width:700px){.sheet{left:50%;right:auto;bottom:auto;top:50%;width:520px;max-height:88%;transform:translate(-50%,-50%);border-radius:22px;padding:12px 20px 24px;animation:fade .2s}.grab{display:none}}
@@ -416,7 +420,7 @@ const S={habits:{},days:{},pend:{},sel:today(),lastT:today(),tab:'today',mode:'l
 let db=null;const prevF={},chains={},timers={};
 
 const list=()=>Object.values(S.habits).filter(h=>!h.archived).sort((a,b)=>(a.order??0)-(b.order??0));
-const F=['v','b','q','p','g','w'];
+const F=['v','b','q','p','g','w','s'];
 const gymOK=h=>h.type==='count'&&!(h.labels||[]).length&&(h.gym??h.id==='pushups');
 const isGym=(h,k)=>!!k&&gymOK(h)&&!!+(day(k).g[h.id]||0);
 const wo=(h,k)=>{const w=day(k).w[h.id];return Array.isArray(w)?w:[]};
@@ -425,6 +429,9 @@ const gymGoal=h=>Math.max(1,+h.gymGoal||12);
 const goalOf=(h,k)=>isGym(h,k)?gymGoal(h):h.type==='check'?1:Math.max(1,+h.goal||1);
 const unitOf=(h,k)=>isGym(h,k)?'sets':h.unit||'';
 const rawV=(h,k)=>+(day(k).v[h.id]||0);
+const setsOK=h=>h.type==='count'&&!(h.labels||[]).length&&!seg(h)&&(h.sets??h.id==='pushups');
+const psets=(h,k)=>{const a=day(k).s[h.id];return Array.isArray(a)?a.map(Number).filter(x=>x>0):[]};
+const lastSet=(h,k)=>{const a=psets(h,k);if(a.length)return a[a.length-1];const ks=allKeys();for(let i=ks.length-1;i>=0;i--){if(ks[i]>=k)continue;const b=psets(h,ks[i]);if(b.length)return b[0]}return 0};
 const day=k=>{const d=S.days[k]||{},p=S.pend[k]||{},o={};F.forEach(f=>o[f]={...(d[f]||{}),...(p[f]||{})});return o};
 const val=(h,k)=>isGym(h,k)?nSets(wo(h,k)):h.type==='page'&&pgOn(h,k)?readOn(h,k):rawV(h,k);
 let PC=null;
@@ -474,7 +481,9 @@ function progress0(h,k){const n=val(h,k),g=goalOf(h,k),u=h.unit||'';
   if(isGym(h,k))return n>g?`${fmt(n)} sets · ${fmt(n-g)} extra`:n>=g?`All ${fmt(g)} sets · workout done`:n?`${fmt(g-n)} ${g-n===1?'set':'sets'} to go`:'Log your sets as you go';
   if(h.type==='page')return n>=g?`${fmt(n)} ${unitFor(u,n)} today · goal met`:n>0?`${fmt(n)} ${unitFor(u,n)} today`:'Log the page you reach';
   if(h.type==='check')return n>=1?'Done for the day':'Tap the circle when done';
-  if(n>g&&g>1)return `Goal hit · ${fmt(n-g)} extra · ${Math.round(n/g*100)}%`;
+  const ns=setsOK(h)?psets(h,k).length:0,st=ns?`${ns} ${ns===1?'set':'sets'} · `:'';
+  if(n>g&&g>1)return `${st||'Goal hit · '}${fmt(n-g)} extra · ${Math.round(n/g*100)}%`;
+  if(ns&&n<g)return `${st}${fmt(g-n)} to go`;
   if(n>=g)return g>1?`All ${fmt(g)} ${u}`:`${fmt(n)} ${unitFor(u,n)} · goal met`;
   if(seg(h))return `${fmt(g-n)} ${unitFor(u,g-n)} to go · tap to add`;
   return g>1?`${fmt(g-n)} ${unitFor(u,g-n)} to go`:`Goal ${fmt(g)} ${unitFor(u,g)}`}
@@ -492,6 +501,8 @@ function card(h,k){
     ex=`<div class="chips${h.labels.length<=6?' row1':''}" style="--n:${h.labels.length}">${h.labels.map((l,i)=>{const on=m>>i&1,lt=M&&(q>>i&1);return `<button class="chip ${on?'on':''} ${lt?'late':''}" data-act="chip" data-h="${id}" data-i="${i}" aria-pressed="${!!on}" aria-label="${esc(l)}${on?(lt?', made up':(M?', on time':', done')):''}">${esc(l)}</button>`}).join('')}</div>${M?'<div class="chipkey"><span><i></i>Tap once: on time</span><span><i class="o"></i>Twice: made up</span></div>':''}`}
   else if(seg(h)){tap=true;ctl=`<div class="ctr">${n>0?`<button class="pm minus" data-act="add" data-h="${id}" data-n="-1" aria-label="Remove one ${esc(unitFor(h.unit,1))}">&minus;</button>`:''}${num}</div>`;
     ex=`<div class="pills" style="--n:${Math.max(g,n)}" aria-hidden="true">${Array.from({length:Math.max(g,n)},(_,i)=>`<span class="pill ${i<n?'on':''}">${ico(h.icon)}</span>`).join('')}</div>`}
+  else if(setsOK(h)){const a=psets(h,k),ls=lastSet(h,k),old=n-a.reduce((x,y)=>x+y,0);ctl=num;
+    ex=`<div class="meter"><i style="width:${Math.min(100,n/g*100)}%"></i></div><div class="quick">${old>0?`<span class="pset old" title="Logged without sets">${fmt(old)}</span>`:''}${a.map((x,j)=>`<button class="pset" data-act="psdel" data-h="${id}" data-j="${j}" aria-label="Set ${j+1}: ${x} ${esc(unitFor(h.unit,x))}. Tap to remove">${x}</button>`).join('')}${ls?`<button class="pset again" data-act="psagain" data-h="${id}" data-n="${ls}" aria-label="Log ${a.length?'another':'a'} set of ${ls}">${ico('plus')}${ls}</button>`:''}<button class="qb ghost" data-act="log" data-h="${id}">Log set</button>${sw}</div>`}
   else{const q=(h.quick||[]).length?h.quick:[1];ctl=num;
     ex=`<div class="meter"><i style="width:${Math.min(100,n/g*100)}%"></i></div><div class="quick">${q.map(x=>`<button class="qb" data-act="add" data-h="${id}" data-n="${+x}">+${fmt(+x)}</button>`).join('')}<button class="qb ghost" data-act="log" data-h="${id}">Custom</button>${n>0?`<button class="qb ghost" data-act="add" data-h="${id}" data-n="${-q[0]}" aria-label="Remove ${fmt(+q[0])}">&minus;${fmt(+q[0])}</button>`:''}${sw}</div>`}
   const ov=n>g&&h.type!=='check'?Math.min(60,Math.round((n-g)/n*100)):0;
@@ -589,8 +600,22 @@ function vDetail(h){
   if(P){const c=curPg(h,t),T=tot(h),k=khatm(h);stats.push(S2(`${fmt(c)}<small>/${fmt(T)}</small>`,`Current page · ${Math.floor(c/T*100)}%`),S2(`${k}<small> ${k===1?'time':'times'}</small>`,'Finished'))}
   return `<div class="narrow"><div class="top"><div><a class="back" href="#trends">${ico('left')}Trends</a><h1>${esc(h.name)}</h1></div></div>${banner()}
 <section class="card" style="--c:${col(h.color)}">${thead(h,st,false)}<div class="stats ${stats.length>4?'k6':''}">${stats.join('')}</div>
-<p class="lbl">Last 30 days${M?' · striped part = made up':''}${gymOK(h)?' · gym days count sets done':''}</p>${bars}${heat6(h,true)}</section>${gymSec(h)}</div>`;
+<p class="lbl">Last 30 days${M?' · striped part = made up':''}${gymOK(h)?' · gym days count sets done':''}</p>${bars}${heat6(h,true)}</section>${psec(h)}${gymSec(h)}</div>`;
 }
+function lchart(Q,vs,u,lab,goal){const gv=goal!=null,lo=Math.min(...vs,gv?goal:Infinity),hi=Math.max(...vs,gv?goal:-Infinity),pd=(hi-lo)*.15||Math.max(1,hi*.1),y0=Math.max(0,lo-pd),y1=hi+pd,VW=320,VH=150;
+  const x=i=>Q.length>1?16+i*(VW-32)/(Q.length-1):VW/2,y=v=>VH-22-(v-y0)/(y1-y0)*(VH-50),pts=Q.map((p,i)=>[x(i),y(vs[i])]),lp=pts[pts.length-1],gy=gv?y(goal).toFixed(1):0;
+  return `<svg class="xch" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="${esc(lab)}: ${Q.length} ${Q.length===1?'entry':'entries'}, latest ${fmt(vs[vs.length-1])}${u}"><line x1="0" x2="${VW}" y1="${VH-22}" y2="${VH-22}" style="stroke:var(--sep)"/>${gv?`<line x1="0" x2="${VW}" y1="${gy}" y2="${gy}" style="stroke:var(--ink2)" stroke-opacity=".5" stroke-dasharray="3 4"/><text x="0" y="${(gy-5).toFixed(1)}">Goal ${fmt(goal)}</text>`:''}${Q.length>1?`<polyline fill="none" style="stroke:var(--gold)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}"/>`:''}${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===pts.length-1?5:Q[i].pr?4:3}" style="fill:${Q[i].pr?'var(--ink)':'var(--gold)'}"/>`).join('')}<text class="v" x="${Math.min(VW-4,lp[0]+4).toFixed(1)}" y="${(lp[1]-11).toFixed(1)}" text-anchor="end">${fmt(vs[vs.length-1])}${u}</text><text x="16" y="${VH-5}">${esc(fd(Q[0].d,{month:'short',day:'numeric'}))}</text><text x="${VW-16}" y="${VH-5}" text-anchor="end">${esc(fd(Q[Q.length-1].d,{month:'short',day:'numeric'}))}</text></svg>`}
+function psec(h){if(!setsOK(h))return '';const t=today();
+  const P=allKeys().filter(d=>d<=t&&!isGym(h,d)&&active(h,d)).map(d=>{const s=psets(h,d);return{d,s,best:s.length?Math.max(...s):0,total:rawV(h,d)}}).filter(p=>p.total>0);
+  const B=P.filter((p,i,A)=>p.s.length&&(p.d!==t||isDone(h,t)||p.best>=Math.max(0,...A.slice(0,i).filter(x=>x.s.length).slice(-1).map(x=>x.best))));
+  if(!P.length)return `<h2 class="sec">Progress</h2><p class="hint">Log each set with Log set on the ${esc(h.name)} card. Your best set and daily total show up here.</p>`;
+  const m=S.pm==='total'||!B.length?'total':'best',Q0=(m==='best'?B:P).map(p=>({...p}));
+  let mx=null;Q0.forEach(p=>{const v=p[m];p.pr=mx!=null&&v>mx;if(mx==null||v>mx)mx=v});
+  const Q=Q0.slice(-30),vs=Q.map(p=>p[m]),S2=(b,l)=>`<div class="stat"><b>${b}</b><span>${l}</span></div>`;
+  const stats=(B.length?S2(`${Math.max(...B.map(p=>p.best))}<small> reps</small>`,'Best set'):S2('–','Best set'))+S2(B.length,B.length===1?'Day with sets':'Days with sets')+S2(B.reduce((a,p)=>a+p.s.length,0),'Total sets');
+  const seg=`<div class="seg" role="group" aria-label="Chart">${[['best','Best set'],['total','Daily total']].map(([v,l])=>`<button data-act="pm" data-v="${v}" class="${m===v?'on':''}" aria-pressed="${m===v}">${l}</button>`).join('')}</div>`;
+  const rows=B.slice(-7).reverse().map(p=>`<div class="xrow"><div><b>${esc(fd(p.d,{weekday:'short',month:'short',day:'numeric'}))}${Q0.find(x=>x.d===p.d&&x.pr)&&m==='best'?'<span class="pbt">New best</span>':''}</b><small>${p.s.join(' · ')}</small></div><span>best ${p.best} · ${fmt(p.total)} total</span></div>`).join('');
+  return `<h2 class="sec">Progress</h2><section class="card" style="--c:var(--gold)"><div class="stats k3" style="--k:3">${stats}</div><p class="lbl">${m==='best'?'Most reps in one set each day':'Total for the day'} · lighter dots are new bests${m==='best'&&!B.length?' · log sets to see this':''}</p>${lchart(Q,vs,'',m==='best'?'Best set':'Daily total',m==='total'?goalOf(h):null)}${seg}</section>${rows?`<div class="card xlist" style="margin-top:12px">${rows}</div>`:''}`}
 function gymSec(h){if(!gymOK(h))return '';const gx=exNames(false);
   return `<h2 class="sec">Gym</h2>${gx.length?`<div class="card xlist">${gx.map(n=>{const L=exLog(n),l=L[L.length-1];return `<a class="xrow" href="#trends/${encodeURIComponent('x:'+n)}"><div><b>${esc(n)}</b><small>Last ${esc(fd(l.d,{month:'short',day:'numeric'}))} · ${esc(sumSets(l.s))}</small></div>${ico('right','chev')}</a>`}).join('')}</div>`:`<p class="hint">Tap Gym on the ${esc(h.name)} card to log a workout instead on any day. Exercises you log show up here.</p>`}`}
 function drawSpark(){
@@ -663,7 +688,7 @@ function move(id,dir){const hs=list(),i=hs.findIndex(x=>x.id===id),j=i+dir;if(i<
 function openEditor(h){
   const used=list().map(x=>x.color),free=Object.keys(PAL).find(c=>!used.includes(c))||'blue';
   S.form=h?{...h,goal:goalOf(h),unit:h.unit||'',quickTxt:(h.quick||[]).join(', '),labelsTxt:(h.labels||[]).join(', '),makeup:h.makeup!==false,total:h.total||611,startPage:h.startPage||0}:{id:null,name:'',icon:'star',color:free,type:'check',goal:5,unit:'',quickTxt:'',labelsTxt:'',makeup:true,total:611,startPage:0};
-  S.form.gym=h?gymOK({...h,type:'count',labels:[]}):false;S.form.gymGoal=h?.gymGoal||12;
+  S.form.gym=h?gymOK({...h,type:'count',labels:[]}):false;S.form.gymGoal=h?.gymGoal||12;S.form.sets=h?(h.sets??h.id==='pushups'):false;
   S.sheet='edit';S.arm=false;sheet();setTimeout(()=>{if(!h)$('#f-name')?.focus()},350);
 }
 const nk=x=>String(x||'').trim().toLowerCase();
@@ -709,10 +734,8 @@ function vEx(name){const L=exLog(name),hg=list().find(gymOK),nm=L.length?L[L.len
   let mx=null;P.forEach(p=>{const v=W?p.kg:p.best;p.pr=mx!=null&&v>mx;if(mx==null||v>mx)mx=v});
   const S2=(b,l)=>`<div class="stat"><b>${b}</b><span>${l}</span></div>`,ts=P.reduce((a,p)=>a+p.s.length,0);
   const stats=(W?S2(`${fmt(Math.max(...P.map(p=>p.kg)))}<small> kg</small>`,'Heaviest set'):S2(`${Math.max(...P.map(p=>p.best))}<small> reps</small>`,'Best set'))+S2(P.length,P.length===1?'Session':'Sessions')+S2(ts,'Total sets');
-  const Q=P.slice(-24),vs=Q.map(p=>p[m]),lo=Math.min(...vs),hi=Math.max(...vs),pd=(hi-lo)*.15||Math.max(1,hi*.1),y0=Math.max(0,lo-pd),y1=hi+pd,VW=320,VH=150;
-  const x=i=>Q.length>1?16+i*(VW-32)/(Q.length-1):VW/2,y=v=>VH-22-(v-y0)/(y1-y0)*(VH-50),pts=Q.map((p,i)=>[x(i),y(p[m])]),lp=pts[pts.length-1],u=m==='kg'||m==='vol'?' kg':'';
-  const lab=ms.find(z=>z[0]===m)[1];
-  const chart=`<svg class="xch" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="${esc(lab)} over ${Q.length} ${Q.length===1?'session':'sessions'}, latest ${fmt(vs[vs.length-1])}${u}"><line x1="0" x2="${VW}" y1="${VH-22}" y2="${VH-22}" style="stroke:var(--sep)"/>${Q.length>1?`<polyline fill="none" style="stroke:var(--gold)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}"/>`:''}${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===pts.length-1?5:Q[i].pr?4:3}" style="fill:${Q[i].pr?'var(--ink)':'var(--gold)'}"/>`).join('')}<text class="v" x="${Math.min(VW-4,lp[0]+4).toFixed(1)}" y="${(lp[1]-11).toFixed(1)}" text-anchor="end">${fmt(vs[vs.length-1])}${u}</text><text x="16" y="${VH-5}">${esc(fd(Q[0].d,{month:'short',day:'numeric'}))}</text><text x="${VW-16}" y="${VH-5}" text-anchor="end">${esc(fd(Q[Q.length-1].d,{month:'short',day:'numeric'}))}</text></svg>`;
+  const Q=P.slice(-24),vs=Q.map(p=>p[m]),u=m==='kg'||m==='vol'?' kg':'',lab=ms.find(z=>z[0]===m)[1];
+  const chart=lchart(Q,vs,u,lab);
   const seg=`<div class="seg" role="group" aria-label="Chart">${ms.map(([v,l])=>`<button data-act="xm" data-v="${v}" class="${m===v?'on':''}" aria-pressed="${m===v}">${l}</button>`).join('')}</div>`;
   const rows=P.slice(-15).reverse().map(p=>`<div class="xrow"><div><b>${esc(fd(p.d,{weekday:'short',month:'short',day:'numeric'}))}${p.pr?'<span class="pbt">New best</span>':''}</b><small>${esc(grp(p.s))}</small></div><span>${p.s.length} ${p.s.length===1?'set':'sets'}${W?` · ${fmt(p.vol)} kg`:` · ${p.reps} reps`}</span></div>`).join('');
   return top+`<section class="card" style="--c:var(--gold)"><div class="stats k3" style="--k:3">${stats}</div><p class="lbl">${esc(lab)}${W&&m==='vol'?' · weight × reps, all sets':''} · lighter dots are new bests</p>${chart}${seg}</section><h2 class="sec">Sessions</h2><div class="card xlist">${rows}</div></div>`}
@@ -720,6 +743,13 @@ function sheet(){
   const el=$('#sheet');if(!S.sheet){el.innerHTML='';return}
   if(S.sheet==='gym')return gymSheet(el);
   if(S.sheet==='log'){const h=S.habits[S.logH];if(!h){S.sheet=null;return sheet()}const k=S.sel,t=today();
+    if(setsOK(h)&&!isGym(h,k)){const a=psets(h,k),ls=lastSet(h,k),n=val(h,k),u=h.unit||'';
+    el.innerHTML=`<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" style="--c:${col(h.color)}"><div class="grab"></div><div class="sh-head"><button class="link" data-act="close">Cancel</button><h2 id="sh-t">${esc(h.name)}</h2><span></span></div>
+<div class="pv"><span class="tile lg">${ico(h.icon)}</span></div>
+<p class="now">${a.length?`${k===t?'Today':'That day'}: ${a.join(' · ')} = <b>${fmt(n)}</b> of ${fmt(goalOf(h,k))}`:ls?`Your last first set was <b>${ls}</b>`:`Log each set as you finish it`}</p>
+<div class="group"><div class="row"><label for="l-n">Set ${a.length+1}</label><input id="l-n" class="big" type="number" inputmode="numeric" min="1" step="1" value="${ls||''}" placeholder="20"><span style="color:var(--ink2)">${esc(u)}</span></div></div>
+<div class="acts"><button class="btn primary" data-act="pslog">Log set</button></div></div>`;
+    setTimeout(()=>{const i=$('#l-n');if(i){i.focus();i.select()}},350);return}
     if(h.type==='page'){const p=prevPg(h,k),c=pgOn(h,k),T=tot(h);
     el.innerHTML=`<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" style="--c:${col(h.color)}"><div class="grab"></div><div class="sh-head"><button class="link" data-act="close">Cancel</button><h2 id="sh-t">${esc(h.name)}</h2><span></span></div>
 <div class="pv"><span class="tile lg">${ico(h.icon)}</span></div>
@@ -742,8 +772,8 @@ function sheet(){
 <div class="seg" role="group" aria-label="Track it by">${[['check','Check off'],['count','Count'],['page','Page number']].map(([v,l])=>`<button data-act="type" data-v="${v}" class="${f.type===v?'on':''}" aria-pressed="${f.type===v}">${l}</button>`).join('')}</div>
 ${f.type==='page'?`<div class="group form" style="margin-top:12px"><div class="row"><label for="f-goal">Daily goal (pages)</label><input id="f-goal" type="number" inputmode="decimal" min="1" step="any" value="${esc(f.goal)}"></div><div class="row"><label for="f-total">Last page</label><input id="f-total" type="number" inputmode="numeric" min="1" step="1" value="${esc(f.total)}"></div><div class="row"><label for="f-start">Starting page</label><input id="f-start" type="number" inputmode="numeric" min="0" step="1" value="${esc(f.startPage)}"></div><div class="row"><label for="f-quick">Quick add</label><input id="f-quick" placeholder="e.g. 1, 5" value="${esc(f.quickTxt)}" autocomplete="off"></div></div>
 <p class="hint">Log the page number you’ve reached instead of a count. Pages read is how far you moved since your last entry. Starting page is where you were before you began tracking: leave it at 0 to start from the beginning. Going past the last page starts a new reading from page 1.</p>`:''}
-${cnt?`<div class="group form" style="margin-top:12px"><div class="row"><label for="f-goal">Daily goal</label><input id="f-goal" type="number" inputmode="decimal" min="1" step="any" value="${esc(f.goal)}"></div><div class="row"><label for="f-unit">Unit</label><input id="f-unit" placeholder="cups, pages" value="${esc(f.unit)}" maxlength="20" autocomplete="off"></div><div class="row"><label for="f-quick">Quick add</label><input id="f-quick" placeholder="e.g. 1, 5" value="${esc(f.quickTxt)}" autocomplete="off"></div><div class="row"><label for="f-labels">Names</label><input id="f-labels" placeholder="Optional" value="${esc(f.labelsTxt)}" autocomplete="off"></div><div class="row"><label id="f-mk-l">On time or made up</label><button class="tgl" role="switch" aria-labelledby="f-mk-l" aria-checked="${!!f.makeup}" data-act="mk"></button></div><div class="row"><label id="f-gym-l">Swap for gym</label><button class="tgl" role="switch" aria-labelledby="f-gym-l" aria-checked="${!!f.gym}" data-act="gymt"></button></div>${f.gym?`<div class="row"><label for="f-gg">Gym goal (sets)</label><input id="f-gg" type="number" inputmode="numeric" min="1" step="1" value="${esc(f.gymGoal)}"></div>`:''}</div>
-<p class="hint">Goals of 2 to 12 with no quick add show one tap per unit, like cups. Quick add gives buttons such as +10 for bigger numbers. Names (comma separated, like Fajr, Dhuhr) turn each one into its own chip and set the goal to how many names there are. With On time or made up switched on, tapping a named chip a second time marks it as made up. Swap for gym puts a small Gym button on the card, so on any day you can log a workout instead. It doesn’t work with names.</p>`:''}
+${cnt?`<div class="group form" style="margin-top:12px"><div class="row"><label for="f-goal">Daily goal</label><input id="f-goal" type="number" inputmode="decimal" min="1" step="any" value="${esc(f.goal)}"></div><div class="row"><label for="f-unit">Unit</label><input id="f-unit" placeholder="cups, pages" value="${esc(f.unit)}" maxlength="20" autocomplete="off"></div><div class="row"><label for="f-quick">Quick add</label><input id="f-quick" placeholder="e.g. 1, 5" value="${esc(f.quickTxt)}" autocomplete="off"></div><div class="row"><label for="f-labels">Names</label><input id="f-labels" placeholder="Optional" value="${esc(f.labelsTxt)}" autocomplete="off"></div><div class="row"><label id="f-mk-l">On time or made up</label><button class="tgl" role="switch" aria-labelledby="f-mk-l" aria-checked="${!!f.makeup}" data-act="mk"></button></div><div class="row"><label id="f-sets-l">Log in sets</label><button class="tgl" role="switch" aria-labelledby="f-sets-l" aria-checked="${!!f.sets}" data-act="setst"></button></div><div class="row"><label id="f-gym-l">Swap for gym</label><button class="tgl" role="switch" aria-labelledby="f-gym-l" aria-checked="${!!f.gym}" data-act="gymt"></button></div>${f.gym?`<div class="row"><label for="f-gg">Gym goal (sets)</label><input id="f-gg" type="number" inputmode="numeric" min="1" step="1" value="${esc(f.gymGoal)}"></div>`:''}</div>
+<p class="hint">Goals of 2 to 12 with no quick add show one tap per unit, like cups. Quick add gives buttons such as +10 for bigger numbers. Names (comma separated, like Fajr, Dhuhr) turn each one into its own chip and set the goal to how many names there are. With On time or made up switched on, tapping a named chip a second time marks it as made up. Log in sets records each set on its own, so Trends can chart your best set. Swap for gym puts a small Gym button on the card, so on any day you can log a workout instead. It doesn’t work with names.</p>`:''}
 <p class="ghead">Color</p><div class="group swatches">${Object.keys(PAL).map(c=>`<button class="sw ${c===f.color?'on':''}" style="--c:${col(c)}" data-act="color" data-v="${c}" aria-label="${c}" aria-pressed="${c===f.color}"></button>`).join('')}</div>
 <p class="ghead">Icon</p><div class="group icons">${PICK.map(i=>`<button class="${i===f.icon?'on':''}" data-act="icon" data-v="${i}" aria-label="${i}" aria-pressed="${i===f.icon}">${ico(i)}</button>`).join('')}</div>
 ${f.id?`<div class="acts"><button class="btn" data-act="archive">${f.archived?'Restore habit':'Archive habit'}</button><button class="btn danger" data-act="del">${S.arm?'Tap again to delete it and its history':'Delete habit'}</button></div>`:''}</div>`;
@@ -753,11 +783,11 @@ function save(){
   const f=S.form,name=f.name.trim();if(!name)return;
   const base=f.id?S.habits[f.id]||{}:{};
   const h={...base,id:f.id||('h'+Date.now().toString(36)),name,icon:f.icon,color:f.color,type:f.type,order:f.id?base.order??0:list().reduce((m,x)=>Math.max(m,(x.order??0)+1),0),since:base.since||today(),archived:!!base.archived};
-  delete h.goal;delete h.unit;delete h.quick;delete h.labels;delete h.makeup;delete h.total;delete h.startPage;delete h.gym;delete h.gymGoal;
+  delete h.goal;delete h.unit;delete h.quick;delete h.labels;delete h.makeup;delete h.total;delete h.startPage;delete h.gym;delete h.gymGoal;delete h.sets;
   if(f.type==='page'){h.goal=Math.max(1,+f.goal||1);h.unit='pages';h.total=Math.max(1,Math.round(+f.total||611));h.startPage=Math.max(0,Math.min(h.total,Math.round(+f.startPage||0)));const q=nums(f.quickTxt);if(q.length)h.quick=q}
   if(f.type==='count'){h.goal=Math.max(1,+f.goal||1);h.unit=String(f.unit||'').trim();const q=nums(f.quickTxt);if(q.length)h.quick=q;
     const l=String(f.labelsTxt||'').split(',').map(s=>s.trim()).filter(Boolean).slice(0,12);if(l.length){h.labels=l;h.goal=l.length;h.makeup=!!f.makeup}}
-  if(f.type==='count'&&!h.labels){h.gym=!!f.gym;if(h.gym)h.gymGoal=Math.max(1,Math.round(+f.gymGoal||12))}
+  if(f.type==='count'&&!h.labels){h.sets=!!f.sets;h.gym=!!f.gym;if(h.gym)h.gymGoal=Math.max(1,Math.round(+f.gymGoal||12))}
   close();putHabit(h);
 }
 
@@ -774,6 +804,11 @@ document.addEventListener('click',e=>{
   else if(a==='log'&&h){S.sheet='log';S.logH=h.id;sheet()}
   else if(a==='gym'&&h){const on=!isGym(h,k);setVal(h,k,null,on?'Switched to gym for this day':`Back to ${h.name} for this day`,{g:on?1:0});if(on&&!wo(h,k).length){S.sheet='gym';S.logH=h.id;sheet()}}
   else if(a==='gymlog'&&h){S.sheet='gym';S.logH=h.id;sheet()}
+  else if((a==='psagain'||a==='pslog')){const hh=a==='pslog'?S.habits[S.logH]:h;if(!hh)return;const r=a==='pslog'?Math.round(parseFloat($('#l-n')?.value)):+b.dataset.n;if(!(r>=1&&r<=10000)){$('#l-n')?.focus();return}
+    if(a==='pslog')close();const s=psets(hh,k).concat([r]);setVal(hh,k,rawV(hh,k)+r,`Set ${s.length}: ${r} ${unitFor(hh.unit,r)}`,{s})}
+  else if(a==='psdel'&&h){const s=psets(h,k),j=+b.dataset.j,r=s[j];if(!r)return;s.splice(j,1);setVal(h,k,rawV(h,k)-r,`Removed a set of ${r}`,{s})}
+  else if(a==='pm'){S.pm=b.dataset.v;render()}
+  else if(a==='setst'){S.form.sets=!S.form.sets;b.setAttribute('aria-checked',S.form.sets)}
   else if(['exadd','exdel','setadd','setagain','setdel'].includes(a)){const hh=S.habits[S.logH];if(!hh)return;const w=JSON.parse(JSON.stringify(wo(hh,k))),i=+b.dataset.i,put=(note)=>setVal(hh,k,null,note,{w});
     if(a==='exadd'){const nm=String(b.dataset.x||$('#x-new')?.value||'').trim().slice(0,40);if(!nm){$('#x-new')?.focus();return}
       if(w.some(e=>nk(e.n)===nk(nm))){toast(`${nm} is already on the list`);return}const L=exLog(nm);w.push({n:L.length?L[L.length-1].n:nm,s:[]});put()}
@@ -815,7 +850,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!S.form||!t.id.startsW
   const m={'f-name':'name','f-goal':'goal','f-unit':'unit','f-quick':'quickTxt','f-labels':'labelsTxt','f-total':'total','f-start':'startPage','f-gg':'gymGoal'}[t.id];if(m)S.form[m]=t.value;
   const sv=$('#f-save');if(sv)sv.disabled=!S.form.name.trim()});
 document.addEventListener('keydown',e=>{if(!S.sheet)return;if(e.key==='Escape')close();
-  else if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();if(S.sheet==='gym'){const id=e.target.id;if(id==='x-new')$('[data-act=exadd]:not([data-x])')?.click();else $(`[data-act=setadd][data-i="${id.split('-').pop()}"]`)?.click()}else if(S.sheet==='log')($('[data-act=logadd]')||$('[data-act=pgset]')).click();else save()}});
+  else if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();if(S.sheet==='gym'){const id=e.target.id;if(id==='x-new')$('[data-act=exadd]:not([data-x])')?.click();else $(`[data-act=setadd][data-i="${id.split('-').pop()}"]`)?.click()}else if(S.sheet==='log')($('[data-act=logadd]')||$('[data-act=pgset]')||$('[data-act=pslog]')).click();else save()}});
 
 function route(){const[h,d]=location.hash.slice(1).split('/');S.tab=['today','trends','habits'].includes(h)?h:'today';S.detail=S.tab==='trends'&&d?decodeURIComponent(d):null;render();scrollTo(0,0)}
 addEventListener('hashchange',route);
@@ -829,8 +864,9 @@ function demo(){
     let q=0;for(let j=0;j<5;j++)if(m>>j&1&&r()<.15)q|=1<<j;
     S.days[k]={d:k,b:{pray:m},q:{pray:q},v:{pray:bits(m),quran:r()<.78?Math.ceil(r()*r()*9):0,water:Math.min(7,Math.round(2+r()*4.6)),pushups:r()<.7?[20,30,50,50,60][Math.floor(r()*5)]:0}};
     if(i<=60&&i%4===1){const st=Math.floor((60-i)/8),b=50+st*2.5,pu=7+Math.floor(st/2),ex=[{n:'Pull-up',s:[{r:pu,kg:0},{r:pu,kg:0},{r:pu-1,kg:0},{r:pu-2,kg:0}]},{n:'Bench press',s:[{r:8,kg:b},{r:8,kg:b},{r:6,kg:b+2.5},{r:6,kg:b+2.5}]}];if(i%8===1)ex.push({n:'Squat',s:[{r:8,kg:70+st*5},{r:8,kg:70+st*5},{r:8,kg:70+st*5},{r:6,kg:70+st*5}]});S.days[k].g={pushups:1};S.days[k].w={pushups:ex}}
+    {const pv=S.days[k].v.pushups;if(pv&&!(S.days[k].g&&S.days[k].g.pushups)){const bs=Math.min(pv,13+Math.floor((150-i)/12)+Math.floor(r()*3)),a=[bs];let left=pv-bs;while(left>0){const x=Math.min(left,Math.max(5,bs-3*a.length));a.push(x);left-=x}S.days[k].s={pushups:a}}}
     const qr=S.days[k].v.quran;if(qr){pg+=qr;if(pg>611)pg-=611;S.days[k].p={quran:pg}}}
-  S.days[t]={d:t,v:{pray:3,quran:2,water:3,pushups:20},b:{pray:7},q:{pray:1},p:{quran:pg+2}};
+  S.days[t]={d:t,v:{pray:3,quran:2,water:3,pushups:20},b:{pray:7},q:{pray:1},p:{quran:pg+2},s:{pushups:[20]}};
   render();
 }
 let desk=null,bkT=null;const BK='~/Documents/Claude/Habit Track/backups';
@@ -843,6 +879,7 @@ function bkCSV(){const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.repla
     if(isGym(h,k))det='gym: '+wo(h,k).map(e=>`${e.n} ${(e.s||[]).map(setTxt).join(' / ')}`).join('; ');
     else if((h.labels||[]).length){const m=mask(h,k),l=lateM(h,k);det=h.labels.map((x,i)=>m>>i&1?x+(l>>i&1?' (made up)':''):null).filter(Boolean).join('; ')}
     else if(h.type==='page'&&pgOn(h,k))det='page '+pgOn(h,k);
+    else if(psets(h,k).length)det='sets '+psets(h,k).join(' / ');
     if(n>0||det)rows.push([k,h.name,n,h.type==='check'?'':unitOf(h,k),goalOf(h,k),isDone(h,k)?'yes':'no',det])}));
   return rows.map(x=>x.map(q).join(',')).join('\n')+'\n'}
 async function backup(manual){
