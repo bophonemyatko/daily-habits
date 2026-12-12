@@ -287,6 +287,23 @@ h3{font-size:19px}
 #toast{background:rgba(52,44,38,.94);color:var(--ink)}
 #toast button{color:var(--gold)}
 .find em{color:var(--gold)}
+.hb.tap{cursor:pointer;-webkit-user-select:none;user-select:none;transition:transform .15s}
+.hb.tap:active{transform:scale(.985)}
+.hb.tap:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.pm.minus{width:36px;height:36px;font-size:22px;margin-right:4px}
+.ctr{align-items:center}
+.pgn{font-family:var(--serif);font-weight:500;font-size:22px;color:var(--ink);letter-spacing:-.01em;line-height:1}
+.pgn small{font-size:15px;opacity:.65}
+.mcap{align-items:baseline}
+.chips.row1{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.chips.row1 .chip{padding:0 2px;justify-content:center;font-size:14px;min-height:44px;border-radius:14px;letter-spacing:-.02em}
+.chip.on{background:var(--ink);color:#1f1b17}
+.chip.late{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.6px var(--ink);background-image:repeating-linear-gradient(135deg,rgba(255,240,220,.16) 0 4px,transparent 4px 8px)}
+.chipkey i{background:var(--ink)}
+.chipkey i.o{background:repeating-linear-gradient(135deg,rgba(255,240,220,.35) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1.4px var(--ink)}
+.list{grid-auto-rows:1fr}
+.hb{align-content:space-between}
+@media(max-width:360px){.chips.row1 .chip{font-size:12.5px}}
 @media(min-width:700px){.sheet{left:50%;right:auto;bottom:auto;top:50%;width:520px;max-height:88%;transform:translate(-50%,-50%);border-radius:22px;padding:12px 20px 24px;animation:fade .2s}.grab{display:none}}
 @media(min-width:900px){.tgrid{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:28px;align-items:start}.side{position:sticky;top:14px}.hero-b{grid-template-columns:1fr;justify-items:center}.hero .rg{width:240px}.legend{width:100%;grid-template-columns:1fr 1fr;gap:14px 18px}.tgrid .sec{margin-top:70px}.tcards{grid-template-columns:1fr 1fr}.narrow{max-width:660px;margin:0 auto}}
 @media(max-width:560px){.stats{--k:2}.stats.k3{--k:3}.stats.k6{--k:2}}
@@ -394,21 +411,22 @@ function progress0(h,k){const n=val(h,k),g=goalOf(h),u=h.unit||'';
   if(h.type==='page')return n>=g?`${fmt(n)} ${unitFor(u,n)} today · goal met`:n>0?`${fmt(n)} ${unitFor(u,n)} today`:'Log the page you reach';
   if(h.type==='check')return n>=1?'Done for the day':'Tap the circle when done';
   if(n>=g)return g>1?`All ${fmt(g)} ${u}`:`${fmt(n)} ${unitFor(u,n)} · goal met`;
+  if(seg(h))return `${fmt(g-n)} ${unitFor(u,g-n)} to go · tap to add`;
   return g>1?`${fmt(g-n)} ${unitFor(u,g-n)} to go`:`Goal ${fmt(g)} ${unitFor(u,g)}`}
 
 function card(h,k){
-  const n=val(h,k),g=goalOf(h),d=n>=g,id=esc(h.id),nm=esc(h.name);let ctl='',ex='';
+  const n=val(h,k),g=goalOf(h),d=n>=g,id=esc(h.id),nm=esc(h.name);let ctl='',ex='',tap=false;
   const num=`<div class="num">${fmt(n)}<small>/${fmt(g)}</small></div>`;
   if(h.type==='check')ctl=`<button class="chk" data-act="toggle" data-h="${id}" aria-pressed="${d}" aria-label="${nm} done">${ico('check')}</button>`;
   else if(h.type==='page'){const c=curPg(h,k),T=tot(h),q=(h.quick||[]).length?h.quick:[1];ctl=num;
-    ex=`<div class="meter"><i style="width:${Math.min(100,c/T*100)}%"></i></div><div class="mcap"><span>${c?`Page ${fmt(c)} of ${fmt(T)}`:'Starting from page 1'}</span><span>${Math.floor(c/T*100)}% · ${fmt(T-c)} to go</span></div><div class="quick">${q.map(x=>`<button class="qb" data-act="pg" data-h="${id}" data-n="${+x}" aria-label="Forward ${fmt(+x)} ${unitFor('pages',+x)}">+${fmt(+x)}</button>`).join('')}<button class="qb ghost" data-act="log" data-h="${id}">Set page</button></div>`}
+    ex=`<div class="meter"><i style="width:${Math.min(100,c/T*100)}%"></i></div><div class="mcap"><span>${c?`<b class="pgn">${fmt(c)}<small>/${fmt(T)}</small></b>`:'Starting from page 1'}</span><span>${Math.floor(c/T*100)}% · ${fmt(T-c)} to go</span></div><div class="quick">${q.map(x=>`<button class="qb" data-act="pg" data-h="${id}" data-n="${+x}" aria-label="Forward ${fmt(+x)} ${unitFor('pages',+x)}">+${fmt(+x)}</button>`).join('')}<button class="qb ghost" data-act="log" data-h="${id}">Set page</button></div>`}
   else if((h.labels||[]).length){const m=mask(h,k),q=lateM(h,k),M=mk(h);ctl=num;
-    ex=`<div class="chips">${h.labels.map((l,i)=>{const on=m>>i&1,lt=M&&(q>>i&1);return `<button class="chip ${on?'on':''} ${lt?'late':''}" data-act="chip" data-h="${id}" data-i="${i}" aria-pressed="${!!on}" aria-label="${esc(l)}${on?(lt?', made up':(M?', on time':', done')):''}"><span class="dot">${lt?ico('clock'):on?ico('check'):''}</span>${esc(l)}</button>`}).join('')}</div>${M?'<div class="chipkey"><span><i></i>Tap once: on time</span><span><i class="o"></i>Twice: made up</span></div>':''}`}
-  else if(seg(h)){ctl=`<div class="ctr"><button class="pm" data-act="add" data-h="${id}" data-n="-1" aria-label="Remove one">&minus;</button><button class="pm add" data-act="add" data-h="${id}" data-n="1" aria-label="Add one">+</button></div>`;
-    ex=`<div class="pills" style="--n:${g}">${Array.from({length:g},(_,i)=>`<button class="pill ${i<n?'on':''}" data-act="pill" data-h="${id}" data-i="${i}" aria-label="${i+1} of ${g}">${ico(h.icon)}</button>`).join('')}</div>`}
+    ex=`<div class="chips${h.labels.length<=6?' row1':''}" style="--n:${h.labels.length}">${h.labels.map((l,i)=>{const on=m>>i&1,lt=M&&(q>>i&1);return `<button class="chip ${on?'on':''} ${lt?'late':''}" data-act="chip" data-h="${id}" data-i="${i}" aria-pressed="${!!on}" aria-label="${esc(l)}${on?(lt?', made up':(M?', on time':', done')):''}">${esc(l)}</button>`}).join('')}</div>${M?'<div class="chipkey"><span><i></i>Tap once: on time</span><span><i class="o"></i>Twice: made up</span></div>':''}`}
+  else if(seg(h)){tap=true;ctl=`<div class="ctr">${n>0?`<button class="pm minus" data-act="add" data-h="${id}" data-n="-1" aria-label="Remove one ${esc(unitFor(h.unit,1))}">&minus;</button>`:''}${num}</div>`;
+    ex=`<div class="pills" style="--n:${Math.max(g,n)}" aria-hidden="true">${Array.from({length:Math.max(g,n)},(_,i)=>`<span class="pill ${i<n?'on':''}">${ico(h.icon)}</span>`).join('')}</div>`}
   else{const q=(h.quick||[]).length?h.quick:[1];ctl=num;
     ex=`<div class="meter"><i style="width:${Math.min(100,n/g*100)}%"></i></div><div class="quick">${q.map(x=>`<button class="qb" data-act="add" data-h="${id}" data-n="${+x}">+${fmt(+x)}</button>`).join('')}<button class="qb ghost" data-act="log" data-h="${id}">Custom</button>${n>0?`<button class="qb ghost" data-act="add" data-h="${id}" data-n="${-q[0]}" aria-label="Remove ${fmt(+q[0])}">&minus;${fmt(+q[0])}</button>`:''}</div>`}
-  return `<article class="hb ${d?'done':''} ${S.pop===h.id+k?'pop':''}" data-id="${id}" style="--c:${col(h.color)};--f:${Math.round(Math.min(1,n/g)*100)}%"><div class="hb-top"><span class="tile">${ico(h.icon)}</span><div class="hb-t"><h3><span style="overflow:hidden;text-overflow:ellipsis">${nm}</span>${d?ico('seal'):''}</h3><p>${esc(progress(h,k))}</p></div>${ctl}</div>${ex}</article>`;
+  return `<article class="hb ${d?'done':''} ${tap?'tap':''} ${S.pop===h.id+k?'pop':''}" data-id="${id}" ${tap?`data-act="add" data-h="${id}" data-n="1" role="button" tabindex="0" aria-label="${nm}: ${fmt(n)} of ${fmt(g)}. Tap to add one ${esc(unitFor(h.unit,1))}"`:''} style="--c:${col(h.color)};--f:${Math.round(Math.min(1,n/g)*100)}%"><div class="hb-top"><span class="tile">${ico(h.icon)}</span><div class="hb-t"><h3><span style="overflow:hidden;text-overflow:ellipsis">${nm}</span>${d?ico('seal'):''}</h3><p>${esc(progress(h,k))}</p></div>${ctl}</div>${ex}</article>`;
 }
 
 function banner(){
@@ -618,6 +636,7 @@ function save(){
   close();putHabit(h);
 }
 
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.hb.tap')){e.preventDefault();e.target.click()}});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,h=S.habits[b.dataset.h],k=S.sel;
