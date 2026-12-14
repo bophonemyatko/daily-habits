@@ -2,7 +2,7 @@
 import { registerActions } from '../app/actions.js';
 import { statusBanner } from '../app/banner.js';
 import { render } from '../app/render.js';
-import { backup, BACKUP_DIR, backupCard, desktop } from '../data/backup.js';
+import { backup, backupCard, backupDir, changeBackupDir, DEFAULT_BACKUP_DIR, desktop } from '../data/backup.js';
 import { deleteHabit, moveHabit, putHabit } from '../data/save.js';
 import { activeHabits, state } from '../data/state.js';
 import { todayKey } from '../domain/dates.js';
@@ -193,7 +193,27 @@ registerActions({
     backup(true);
   },
   bkshow() {
-    desktop?.shell?.showItemInFolder(BACKUP_DIR + '/habits-latest.json').catch(() => toast('Couldn’t open Finder. Back up once first.'));
+    desktop?.shell?.showItemInFolder(backupDir + '/habits-latest.json').catch(() => toast('Couldn’t open Finder. Back up once first.'));
+  },
+  bkdir() {
+    state.backupDirDraft = backupDir;
+    render();
+    $('#bk-dir')?.focus();
+  },
+  bkdirdefault() {
+    state.backupDirDraft = DEFAULT_BACKUP_DIR;
+    render();
+  },
+  bkdircancel() {
+    state.backupDirDraft = null;
+    render();
+  },
+  async bkdirsave() {
+    const draft = $('#bk-dir')?.value ?? state.backupDirDraft;
+    if (await changeBackupDir(draft)) {
+      state.backupDirDraft = null;
+      render();
+    }
   },
   bkperm() {
     desktop?.permissions?.manage().then(async () => {
@@ -228,8 +248,20 @@ const FORM_FIELDS = {
   'f-gg': 'gymGoal',
   'f-kb': 'khatmBase'
 };
+document.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && event.target.id === 'bk-dir') {
+    event.preventDefault();
+    $('[data-act=bkdirsave]')?.click();
+  } else if (event.key === 'Escape' && event.target.id === 'bk-dir') {
+    $('[data-act=bkdircancel]')?.click();
+  }
+});
 document.addEventListener('input', event => {
   const target = event.target;
+  if (target.id === 'bk-dir') {
+    state.backupDirDraft = target.value;
+    return;
+  }
   if (!state.habitForm || !target.id.startsWith('f-')) return;
   const field = FORM_FIELDS[target.id];
   if (field) state.habitForm[field] = target.value;

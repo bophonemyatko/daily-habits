@@ -1,0 +1,7 @@
+# Your personal habit data, written by the Mac app. Never commit or publish it.
+backups/
+
+# Mac and editor clutter
+.DS_Store
+.claude/
+node_modules/

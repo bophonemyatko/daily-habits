@@ -1,0 +1,78 @@
+.hb.tap {
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: transform .15s;
+}
+.hb.tap:active {
+  transform: scale(.985);
+}
+.hb.tap:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: -3px;
+}
+.pm.minus {
+  width: 36px;
+  height: 36px;
+  font-size: 22px;
+  margin-right: 4px;
+}
+.ctr {
+  align-items: center;
+}
+.pgn {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 22px;
+  color: var(--ink);
+  letter-spacing: -.01em;
+  line-height: 1;
+}
+.pgn small {
+  font-size: 15px;
+  opacity: .65;
+}
+.mcap {
+  align-items: baseline;
+}
+.chips.row1 {
+  display: grid;
+  grid-template-columns: repeat(var(--n),minmax(0,1fr));
+  gap: 6px;
+}
+.chips.row1 .chip {
+  padding: 0 2px;
+  justify-content: center;
+  font-size: 14px;
+  min-height: 44px;
+  border-radius: 14px;
+  letter-spacing: -.02em;
+}
+.chip.on {
+  background: var(--ink);
+  color: #1f1b17;
+}
+.chip.late {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.6px var(--ink);
+  background-image: repeating-linear-gradient(135deg,rgba(255,240,220,.16) 0 4px,transparent 4px 8px);
+}
+.chipkey i {
+  background: var(--ink);
+}
+.chipkey i.o {
+  background: repeating-linear-gradient(135deg,rgba(255,240,220,.35) 0 2px,transparent 2px 4px);
+  box-shadow: inset 0 0 0 1.4px var(--ink);
+}
+.list {
+  grid-auto-rows: 1fr;
+}
+.hb {
+  align-content: space-between;
+}
+@media(max-width:360px) {
+  .chips.row1 .chip {
+    font-size: 12.5px;
+  }
+}

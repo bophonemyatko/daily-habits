@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#1f1b17">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Daily Habits</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
+<meta name="claude:search" content="A personal daily habit tracker styled like an iPhone app. Log habits with one tap, count things one at a time like cups of water or named prayers, or add amounts like pages and push-ups; cards fill with colour when a goal is met. Gradient progress rings on a black card show each day, and a trends tab shows streaks, a 30-day completion chart, bars and a six-month calendar grid. Similar to Apple Fitness rings or a habit streak app. An Outings tab logs places you went and which friends you went with on a month calendar, with search by friend, place or note.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/today.css">
+<link rel="stylesheet" href="css/trends.css">
+<link rel="stylesheet" href="css/forms.css">
+<link rel="stylesheet" href="css/shell.css">
+<link rel="stylesheet" href="css/theme-night-paper.css">
+<link rel="stylesheet" href="css/today-extras.css">
+<link rel="stylesheet" href="css/gym-sleep.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/outings.css">
+<link rel="stylesheet" href="css/motion.css">
+</head>
+<body>
+<main class="wrap" id="view"><div class="top"><div><div class="date">Daily habits</div><h1>Today</h1></div></div><p class="note">Loading your habits…</p></main>
+<nav class="tabs" aria-label="Sections">
+<a href="#today" data-t="today"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg>Today</a>
+<a href="#trends" data-t="trends"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5"/></svg>Trends</a>
+<a href="#outings" data-t="outings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>Outings</a>
+<a href="#habits" data-t="habits"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Habits</a>
+</nav>
+<div id="sheet"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

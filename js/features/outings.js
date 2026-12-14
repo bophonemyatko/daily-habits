@@ -5,12 +5,12 @@ import { deleteOuting, putOuting } from '../data/save.js';
 import { state } from '../data/state.js';
 import { addDays, formatClockTime, formatDate, pad2, parseDateKey, parseTimeToMinutes, relativeDay, toDateKey, todayKey } from '../domain/dates.js';
 import { normalizeKey } from '../domain/numbers.js';
-import { OUTING_TAGS, allTags, friendSummaries, isValidTag, outingPlaces, outingStops, outingTagLabel, outingTags, outingsWord, snippetAround, sortedOutings, tagInfo } from '../domain/outings.js';
-import { closeSheet, renderSheet } from './sheets.js';
+import { allTags, friendSummaries, isValidTag, onThisDay, OUTING_TAGS, outingBadges, outingHistory, outingPlaces, outingStops, outingsWord, outingTagLabel, outingTags, placeSummaries, snippetAround, sortedOutings, tagInfo, weekStreaks, yearRecap } from '../domain/outings.js';
 import { PALETTE, paletteColor } from '../ui/colors.js';
 import { $, escapeHtml, patch } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { toast } from '../ui/toast.js';
+import { closeSheet, renderSheet } from './sheets.js';
 
 const tagStripeStyle = outing => {
   const colors = outingTags(outing).map(tag => paletteColor(tagInfo(tag)[2]));
@@ -39,7 +39,8 @@ const highlightMatch = (text, query) => {
 };
 const starRating = count => count ? `<span class="stars" aria-label="${count} of 5 stars">${'★'.repeat(count)}<span>${'★'.repeat(5 - count)}</span></span>` : '';
 const placeTagChips = tags => tags.length ? `<div class="ptags">${tags.map(tag => `<span class="ptag" style="--c:${paletteColor(tagInfo(tag)[2])}">${escapeHtml(tagInfo(tag)[1])}</span>`).join('')}</div>` : '';
-function outingCard(outing) {
+function outingCard(outing, history) {
+  const badges = history ? outingBadges(outing, history).slice(0, 2) : [];
   const [, , color] = tagInfo(outingTags(outing)[0]);
   const people = outing.who || [];
   const stops = outingStops(outing);
@@ -49,10 +50,12 @@ function outingCard(outing) {
     const firstTag = stop.t.length ? tagInfo(stop.t[0]) : null;
     return `<li class="stop"><span class="tile sm${firstTag ? '' : ' none'}"${firstTag ? ` style="--c:${paletteColor(firstTag[2])}"` : ''}>${icon(firstTag ? firstTag[3] : 'pin')}</span><div><div class="opl">${escapeHtml(stop.n)}</div>${single ? `<div class="osub">${stop.t.map(tag => escapeHtml(tagInfo(tag)[1])).join(' · ')}${stop.t.length && outing.t ? ' · ' : ''}${outing.t ? escapeHtml(outingTime(outing)) : ''}</div>` : placeTagChips(stop.t)}</div></li>`;
   }).join('');
-  return `<button class="oc" style="--c:${paletteColor(color)}${tagStripeStyle(outing)}" data-act="oedit" data-o="${escapeHtml(outing.id)}" aria-label="${escapeHtml(ariaLabel)}${outing.t ? ', ' + escapeHtml(outingTime(outing)) : ''}. Edit">${single ? '' : `<div class="ohd">${stops.length} places${outing.t ? ' · ' + escapeHtml(outingTime(outing)) : ''}</div>`}<ul class="stops">${stopItems}</ul>${people.length ? `<div class="ppl">${people.map(name => `<span class="pp">${avatar(name)}${escapeHtml(name)}</span>`).join('')}</div>` : ''}${outing.note ? `<div class="onote">${escapeHtml(outing.note)}</div>` : ''}${outing.rate || outing.again ? `<div class="ometa">${starRating(outing.rate)}${outing.again ? `<span class="tagg">${icon('again')}Go again</span>` : ''}</div>` : ''}</button>`;
+  return `<button class="oc" style="--c:${paletteColor(color)}${tagStripeStyle(outing)}" data-act="oedit" data-o="${escapeHtml(outing.id)}" aria-label="${escapeHtml(ariaLabel)}${outing.t ? ', ' + escapeHtml(outingTime(outing)) : ''}. Edit">${single ? '' : `<div class="ohd">${stops.length} places${outing.t ? ' · ' + escapeHtml(outingTime(outing)) : ''}</div>`}<ul class="stops">${stopItems}</ul>${people.length ? `<div class="ppl">${people.map(name => `<span class="pp">${avatar(name)}${escapeHtml(name)}</span>`).join('')}</div>` : ''}${outing.note ? `<div class="onote">${escapeHtml(outing.note)}</div>` : ''}${outing.rate || outing.again ? `<div class="ometa">${starRating(outing.rate)}${outing.again ? `<span class="tagg">${icon('again')}Go again</span>` : ''}</div>` : ''}${badges.length ? `<div class="obadges">${badges.map(badge => `<span class="obadge">${icon(badge.icon)}${escapeHtml(badge.text)}</span>`).join('')}</div>` : ''}</button>`;
 }
 export function viewOutings() {
   if (state.outingSearchOpen) return viewOutingSearch();
+  if (state.outingView === 'places') return viewOutingPlaces();
+  if (state.outingView === 'year') return viewOutingYear();
   const today = todayKey();
   const selectedKey = state.outingDay || today;
   const monthKey = state.outingMonth || selectedKey.slice(0, 7);
@@ -60,9 +63,11 @@ export function viewOutings() {
   const firstOfMonth = new Date(year, month - 1, 1);
   const leadingBlanks = (firstOfMonth.getDay() + 6) % 7;
   const daysInMonth = new Date(year, month, 0).getDate();
-  const head = `<div class="top"><div><div class="date">${escapeHtml(formatDate(today, { weekday: 'long', month: 'long', day: 'numeric' }))}</div><h1>Outings</h1></div><div class="tbtns"><button class="glassbtn" data-act="osearch" aria-label="Search outings">${icon('search')}</button><button class="glassbtn" data-act="onew" aria-label="New outing">${icon('plus')}</button></div></div>`;
-  if (state.mode === 'loading' || (state.mode === 'live' && !state.outingsLoaded && !state.outingsError && !sortedOutings().length)) return head + '<p class="note">Loading your outings…</p>';
+  const head = outingsHeader();
+  if (outingsLoading()) return head + '<p class="note">Loading your outings…</p>';
   const all = sortedOutings();
+  const history = outingHistory(all, today);
+  const streak = weekStreaks(all, today);
   const byDate = {};
   all.forEach(outing => (byDate[outing.d] = byDate[outing.d] || []).push(outing));
   let cells = '';
@@ -82,7 +87,7 @@ export function viewOutings() {
   const newPlaces = [...firstVisit.values()].filter(date => date.startsWith(monthKey)).length;
   const isThisMonth = monthKey === today.slice(0, 7);
   const weekdayLabels = [0, 1, 2, 3, 4, 5, 6].map(i => `<small aria-hidden="true">${escapeHtml(formatDate(addDays('2024-01-01', i), { weekday: 'narrow' }))}</small>`).join('');
-  const calendar = `<section class="card ocal" aria-label="Calendar"><div class="mh"><h3>${escapeHtml(firstOfMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }))}</h3><div class="mnav">${isThisMonth ? '' : '<button class="link" data-act="otoday">Today</button>'}<button data-act="omon" data-n="-1" aria-label="Previous month">${icon('left')}</button><button data-act="omon" data-n="1" aria-label="Next month">${icon('right')}</button></div></div><div class="cal">${weekdayLabels}${cells}</div><div class="stats k3"><div class="stat"><b>${inMonth.length}</b><span>Outings</span></div><div class="stat"><b>${friendsSeen.size}</b><span>Friends</span></div><div class="stat"><b>${newPlaces}</b><span>New places</span></div></div></section>`;
+  const calendar = `<section class="card ocal" aria-label="Calendar"><div class="mh"><h3>${escapeHtml(firstOfMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }))}</h3><div class="mnav">${isThisMonth ? '' : '<button class="link" data-act="otoday">Today</button>'}<button data-act="omon" data-n="-1" aria-label="Previous month">${icon('left')}</button><button data-act="omon" data-n="1" aria-label="Next month">${icon('right')}</button></div></div><div class="cal">${weekdayLabels}${cells}</div><div class="stats k3"><div class="stat"><b>${inMonth.length}</b><span>Outings</span></div><div class="stat"><b>${friendsSeen.size}</b><span>Friends</span></div><div class="stat"><b>${newPlaces}</b><span>New places</span></div></div>${streakLine(streak)}</section>`;
   const selectedOutings = byDate[selectedKey] || [];
   const title = selectedKey === today ? 'Today' : selectedKey === addDays(today, -1) ? 'Yesterday' : selectedKey === addDays(today, 1) ? 'Tomorrow' : formatDate(selectedKey, {
     weekday: 'long',
@@ -91,8 +96,104 @@ export function viewOutings() {
     year: selectedKey.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric'
   });
   const errorNote = state.outingsError ? '<p class="note">Couldn’t load your outings. Reload the page to try again.</p>' : '';
-  const outingList = selectedOutings.length ? selectedOutings.map(outingCard).join('') : `<div class="card empty"><p>${selectedKey > today ? 'Nothing planned for this day.' : !all.length ? 'Log the places you go and who you went with, then look back or search them later.' : 'Nothing logged on this day.'}</p><button class="btn primary inline" data-act="onew">Add an outing</button></div>`;
-  return `<div class="tgrid"><div class="side">${head}${statusBanner()}${errorNote}${calendar}</div><div><div class="sech"><h2 class="sec">${escapeHtml(title)}</h2>${selectedOutings.length ? `<span>${selectedOutings.length} ${outingsWord(selectedOutings.length)}</span>` : ''}</div>${outingList}</div></div>`;
+  const outingList = selectedOutings.length ? selectedOutings.map(outing => outingCard(outing, history)).join('') : `<div class="card empty"><p>${selectedKey > today ? 'Nothing planned for this day.' : !all.length ? 'Log the places you go and who you went with, then look back or search them later.' : 'Nothing logged on this day.'}</p><button class="btn primary inline" data-act="onew">Add an outing</button></div>`;
+  return `<div class="tgrid"><div class="side">${head}${viewSwitch()}${statusBanner()}${errorNote}${calendar}</div><div><div class="sech"><h2 class="sec">${escapeHtml(title)}</h2>${selectedOutings.length ? `<span>${selectedOutings.length} ${outingsWord(selectedOutings.length)}</span>` : ''}</div>${outingList}${memories(all, selectedKey <= today ? selectedKey : today)}</div></div>`;
+}
+/* ---------- Header and the Days / Places / Year switch ---------- */
+
+const outingsHeader = () => `<div class="top"><div><div class="date">${escapeHtml(formatDate(todayKey(), { weekday: 'long', month: 'long', day: 'numeric' }))}</div><h1>Outings</h1></div><div class="tbtns"><button class="glassbtn" data-act="osearch" aria-label="Search outings">${icon('search')}</button><button class="glassbtn" data-act="onew" aria-label="New outing">${icon('plus')}</button></div></div>`;
+const outingsLoading = () => state.mode === 'loading' || (state.mode === 'live' && !state.outingsLoaded && !state.outingsError && !sortedOutings().length);
+const OUTING_VIEWS = [['days', 'Days'], ['places', 'Places'], ['year', 'Year']];
+function viewSwitch() {
+  const current = state.outingView || 'days';
+  return `<div class="seg oseg" role="group" aria-label="Show">${OUTING_VIEWS.map(([value, label]) => `<button class="${value === current ? 'on' : ''}" data-act="oview" data-v="${value}" aria-pressed="${value === current}">${label}</button>`).join('')}</div>`;
+}
+const emptyCard = text => `<div class="card empty"><p>${text}</p><button class="btn primary inline" data-act="onew">Add an outing</button></div>`;
+const peopleChips = names => names.length ? `<span class="ppl">${names.slice(0, 6).map(name => `<span class="pp">${avatar(name)}${escapeHtml(name)}</span>`).join('')}${names.length > 6 ? `<span class="pp">+${names.length - 6}</span>` : ''}</span>` : '';
+
+/* ---------- Days view extras: weekly streak and "On this day" ---------- */
+
+function streakLine({ current, longest }) {
+  if (current >= 1) return `<p class="ostreak">${icon('flame')}<span><b>${current}-week streak</b> · out at least once every week${longest > current ? ` · best ${longest}` : ''}</span></p>`;
+  if (longest > 1) return `<p class="ostreak off">${icon('flame')}<span>Best streak: <b>${longest} weeks</b> in a row. Head out this week to start a new one.</span></p>`;
+  return '';
+}
+function memories(all, dateKey) {
+  const groups = onThisDay(all, dateKey);
+  if (!groups.length) return '';
+  return `<h2 class="sec">On this day</h2>${groups.slice(0, 4).map(group => {
+    const people = [...new Set(group.outings.flatMap(outing => outing.who || []))];
+    const note = group.outings.map(outing => outing.note).find(Boolean);
+    const color = paletteColor(tagInfo(outingTags(group.outings[0])[0])[2]);
+    const places = group.outings.map(outing => outingPlaces(outing).join(' → ')).join(' · ');
+    return `<button class="memo" style="--c:${color}" data-act="ogo" data-k="${group.d}" aria-label="${escapeHtml(group.label)}: ${escapeHtml(places)}"><span class="memo-when">${escapeHtml(group.label)}</span><span class="memo-date">${escapeHtml(formatDate(group.d, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }))}</span><span class="memo-places">${escapeHtml(places)}</span>${peopleChips(people)}${note ? `<span class="onote">“${escapeHtml(note.length > 160 ? note.slice(0, 160).trim() + '…' : note)}”</span>` : ''}</button>`;
+  }).join('')}`;
+}
+
+/* ---------- Places view: go-again wishlist and every place you have been ---------- */
+
+function placeRow(place, wishlist) {
+  const [, , color, iconName] = tagInfo(place.tag);
+  const when = !place.visits ? `Planned ${relativeDay(place.next)}` : wishlist ? `Went ${relativeDay(place.goAgainSince)}` : place.visits > 1 ? `Last ${relativeDay(place.last)}` : relativeDay(place.last);
+  const who = place.who.length ? 'with ' + place.who.slice(0, 2).join(', ') + (place.who.length > 2 ? ` +${place.who.length - 2}` : '') : '';
+  const detail = [place.visits > 1 ? `${place.visits} visits` : '', when, who].filter(Boolean).join(' · ');
+  const sentence = detail.charAt(0).toUpperCase() + detail.slice(1);
+  return `<button class="oli" style="--c:${paletteColor(color)}" data-act="oplace" data-v="${escapeHtml(place.n)}"><span class="tile sm">${icon(iconName)}</span><div><div class="opl">${escapeHtml(place.n)}</div><div class="osub">${escapeHtml(sentence)}</div></div>${place.rating ? `<span class="orate" aria-label="Rated ${place.rating} of 5">${icon('star')}${place.rating}</span>` : ''}</button>`;
+}
+function viewOutingPlaces() {
+  const head = outingsHeader() + viewSwitch() + statusBanner();
+  if (outingsLoading()) return `<div class="narrow">${head}<p class="note">Loading your outings…</p></div>`;
+  const today = todayKey();
+  const places = placeSummaries(sortedOutings(), today);
+  const visited = places.filter(place => place.visits);
+  const goAgain = visited.filter(place => place.goAgain);
+  const planned = places.filter(place => !place.visits && place.next).sort((a, b) => (a.next < b.next ? -1 : 1));
+  if (!places.length) return `<div class="narrow">${head}${emptyCard('Every place you log shows up here, with how often you go, who with and how you rated it.')}</div>`;
+  const regulars = visited.filter(place => place.visits > 1).length;
+  const stats = `<div class="stats k3"><div class="stat"><b>${visited.length}</b><span>Places</span></div><div class="stat"><b>${regulars}</b><span>Been back</span></div><div class="stat"><b>${goAgain.length}</b><span>To go again</span></div></div>`;
+  const wishlist = goAgain.length ? `<div class="sech"><h2 class="sec">Go again</h2><span>${goAgain.length}</span></div><p class="osh">Places you marked “Go again” and haven’t been back to yet.</p><div class="olist">${goAgain.map(place => placeRow(place, true)).join('')}</div>` :`<p class="osh">Tip: switch on “Go again” when you log an outing, and the place waits here until you go back.</p>`;
+  const upcoming = planned.length ? `<div class="sech"><h2 class="sec">Coming up</h2><span>${planned.length}</span></div><div class="olist">${planned.map(place => placeRow(place, false)).join('')}</div>` : '';
+  const list = visited.length ? `<div class="sech"><h2 class="sec">Your places</h2><span>${visited.length}</span></div><div class="olist">${visited.map(place => placeRow(place, false)).join('')}</div>` : '';
+  return `<div class="narrow">${head}${stats}${wishlist}${upcoming}${list}</div>`;
+}
+
+/* ---------- Year view: your year in outings ---------- */
+
+const MONTH_INITIALS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => new Date(2024, i, 1).toLocaleDateString(undefined, { month: 'narrow' }));
+function rankRows(entries, rowStart) {
+  const max = Math.max(1, ...entries.map(entry => entry.c));
+  return entries.map(entry => `<div class="orank">${rowStart(entry)}<span class="orank-n">${escapeHtml(entry.n)}</span><span class="orank-bar"><i style="width:${Math.max(6, Math.round(entry.c / max * 100))}%"></i></span><b>${entry.c}</b></div>`).join('');
+}
+function viewOutingYear() {
+  const head = outingsHeader() + viewSwitch() + statusBanner();
+  if (outingsLoading()) return `<div class="narrow">${head}<p class="note">Loading your outings…</p></div>`;
+  const today = todayKey();
+  const all = sortedOutings();
+  const thisYear = +today.slice(0, 4);
+  const firstYear = all.length ? Math.min(thisYear, +all[0].d.slice(0, 4)) : thisYear;
+  const year = Math.min(thisYear, Math.max(firstYear, state.outingYear || thisYear));
+  const recap = yearRecap(all, year, today);
+  const nav = `<div class="oyhead"><button class="glassbtn" data-act="oyear" data-n="-1" ${year <= firstYear ? 'disabled' : ''} aria-label="Previous year">${icon('left')}</button><div><h2>${year} in outings</h2><span>${year === thisYear ? 'So far this year' : 'The whole year'}</span></div><button class="glassbtn" data-act="oyear" data-n="1" ${year >= thisYear ? 'disabled' : ''} aria-label="Next year">${icon('right')}</button></div>`;
+  if (!recap.outings) return `<div class="narrow">${head}${nav}${emptyCard(`No outings logged in ${year} yet. Your year in outings fills in as you add them.`)}</div>`;
+  const stats = `<section class="card oyear"><div class="oybig"><b>${recap.outings}</b><span>${outingsWord(recap.outings)} on ${recap.days} ${recap.days === 1 ? 'day' : 'days'}</span></div><div class="stats k3"><div class="stat"><b>${recap.places}</b><span>Places</span></div><div class="stat"><b>${recap.newPlaces}</b><span>New places</span></div><div class="stat"><b>${recap.friends.length}</b><span>Friends</span></div></div>`
+    + `<div class="obars" role="img" aria-label="Outings each month: ${recap.months.join(', ')}">${recap.months.map((count, i) => `<i class="${count ? '' : 'z'}" style="height:${count ? Math.max(12, Math.round(count / Math.max(...recap.months) * 100)) : 5}%" title="${escapeHtml(new Date(year, i, 1).toLocaleDateString(undefined, { month: 'long' }))}: ${count}"></i>`).join('')}</div><div class="obx oymonths">${MONTH_INITIALS.map(letter => `<span>${escapeHtml(letter)}</span>`).join('')}</div></section>`;
+  const tagTotal = recap.tags.reduce((sum, entry) => sum + entry.c, 0);
+  const tagBar = `<section class="card"><p class="lbl" style="margin-top:0">What you did</p><div class="otagbar">${recap.tags.map(entry => `<i style="flex:${entry.c};--c:${paletteColor(tagInfo(entry.tag)[2])}" title="${escapeHtml(tagInfo(entry.tag)[1])}: ${entry.c}"></i>`).join('')}</div><div class="otaglegend">${recap.tags.slice(0, 8).map(entry => `<span style="--c:${paletteColor(tagInfo(entry.tag)[2])}"><i></i>${escapeHtml(tagInfo(entry.tag)[1])} <small>${Math.round(entry.c / tagTotal * 100)}%</small></span>`).join('')}</div></section>`;
+  const people = recap.friends.length ? `<h2 class="sec">Your people</h2><section class="card">${rankRows(recap.friends.slice(0, 5), entry => avatar(entry.n))}</section>` : '';
+  const placesCard = `<h2 class="sec">Top places</h2><section class="card">${rankRows(recap.topPlaces.slice(0, 5), entry => {
+    const place = all.find(outing => outingPlaces(outing).some(name => normalizeKey(name) === normalizeKey(entry.n)));
+    const stop = place && outingStops(place).find(item => normalizeKey(item.n) === normalizeKey(entry.n));
+    const [, , color, iconName] = tagInfo(stop && stop.t[0] || 'other');
+    return `<span class="tile sm" style="--c:${paletteColor(color)}">${icon(iconName)}</span>`;
+  })}</section>`;
+  const highlights = [
+    recap.busiestWeekday ? [icon('sun'), 'Favourite day', escapeHtml(formatDate(recap.busiestWeekday, { weekday: 'long' }) + 's')] : null,
+    recap.longestWeekStreak > 1 ? [icon('flame'), 'Longest streak', `${recap.longestWeekStreak} weeks in a row`] : null,
+    recap.first ? [icon('seal'), 'First outing', `${escapeHtml(formatDate(recap.first.d, { month: 'short', day: 'numeric' }))} · ${escapeHtml(outingPlaces(recap.first)[0])}`] : null,
+  ].filter(Boolean);
+  const highlightCard = highlights.length ? `<h2 class="sec">Highlights</h2><section class="card ohl">${highlights.map(([iconHtml, label, value]) => `<div class="ohl-row">${iconHtml}<span>${label}</span><b>${value}</b></div>`).join('')}</section>` : '';
+  const favourites = recap.favourites.length ? `<h2 class="sec">Five stars</h2><div class="olist">${recap.favourites.map(outing => outingRow(outing, '')).join('')}</div>` : '';
+  return `<div class="narrow">${head}${nav}${stats}${tagBar}${people}${placesCard}${highlightCard}${favourites}</div>`;
 }
 function viewOutingSearch() {
   return `<div class="narrow"><div class="srch"><label class="field">${icon('search')}<input id="o-q" type="search" enterkeyhint="search" placeholder="Friend, place or note" value="${escapeHtml(state.outingQuery || '')}" autocomplete="off" aria-label="Search outings"></label><button class="link" data-act="osclose">Cancel</button></div><div id="ores">${outingSearchResults()}</div></div>`;
@@ -333,6 +434,20 @@ export function handleOutingAction(action, button) {
     state.outingDay = dateKey;
     state.outingMonth = dateKey.slice(0, 7);
     state.outingSearchOpen = false;
+    render();
+    scrollTo(0, 0);
+  } else if (action === 'oview') {
+    state.outingView = button.dataset.v;
+    render();
+    scrollTo(0, 0);
+  } else if (action === 'oyear') {
+    state.outingYear = (state.outingYear || +todayKey().slice(0, 4)) + +button.dataset.n;
+    render();
+  } else if (action === 'oplace') {
+    state.outingSearchOpen = true;
+    state.outingQuery = button.dataset.v;
+    state.outingFriend = null;
+    state.outingTag = null;
     render();
     scrollTo(0, 0);
   } else if (!state.outingForm) return;

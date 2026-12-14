@@ -707,3 +707,249 @@ mark {
     flex-wrap: wrap;
   }
 }
+/* ---------- Outings: Days / Places / Year switch, streak, badges, memories, places and year recap ---------- */
+.oseg {
+  margin: 2px 0 14px;
+}
+.ostreak {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 2px 0;
+  font-size: 14px;
+  color: var(--ink2);
+}
+.ostreak .i {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--red);
+}
+.ostreak b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.ostreak.off .i {
+  color: var(--ink3);
+}
+.obadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.obadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  padding: 3px 10px 3px 7px;
+  border-radius: 999px;
+  background: rgba(217,179,122,.13);
+  color: #e8cd9f;
+}
+.obadge .i {
+  width: 14px;
+  height: 14px;
+}
+.memo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  background: linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,#29231e),#29231e 70%);
+  border: 1px solid #3a322b;
+  border-radius: 20px;
+  padding: 16px 18px;
+  margin-bottom: 10px;
+}
+.memo-when {
+  font-family: var(--serif);
+  font-size: 24px;
+  color: var(--gold);
+  line-height: 1.15;
+}
+.memo-date {
+  font-size: 13px;
+  color: var(--ink2);
+}
+.memo-places {
+  font-family: var(--serif);
+  font-size: 18px;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.memo .ppl {
+  margin-top: 8px;
+}
+.memo .onote {
+  margin-top: 8px;
+}
+.osh {
+  font-size: 14px;
+  color: var(--ink2);
+  margin: -4px 2px 10px;
+}
+.olist+.sech {
+  margin-top: 8px;
+}
+.orate {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 14px;
+  color: var(--gold);
+  flex: none;
+}
+.orate .i {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.oyhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 12px;
+  text-align: center;
+}
+.oyhead h2 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 26px;
+  margin: 0;
+}
+.oyhead span {
+  font-size: 13px;
+  color: var(--ink2);
+}
+.oyhead .glassbtn:disabled {
+  opacity: .35;
+}
+.oybig {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.oybig b {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 56px;
+  line-height: 1;
+  color: var(--gold);
+}
+.oybig span {
+  font-size: 16px;
+  color: var(--ink2);
+}
+.oyear {
+  margin-bottom: 12px;
+}
+.oyear .obars {
+  height: 64px;
+  margin-top: 8px;
+}
+.oymonths span {
+  flex: 1;
+  text-align: center;
+}
+.otagbar {
+  display: flex;
+  gap: 3px;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.otagbar i {
+  background: var(--c);
+  min-width: 6px;
+}
+.otaglegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.otaglegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.otaglegend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.otaglegend small {
+  color: var(--ink2);
+}
+.orank {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) minmax(60px,38%) 26px;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+}
+.orank+.orank {
+  border-top: 1px solid var(--sep);
+}
+.orank .av {
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+}
+.orank-n {
+  font-family: var(--serif);
+  font-size: 17px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.orank-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--fill);
+  overflow: hidden;
+}
+.orank-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gold);
+}
+.orank b {
+  text-align: right;
+  font-family: var(--serif);
+  font-weight: 500;
+}
+.ohl-row {
+  display: grid;
+  grid-template-columns: 22px auto minmax(0,1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+}
+.ohl-row+.ohl-row {
+  border-top: 1px solid var(--sep);
+}
+.ohl-row .i {
+  width: 20px;
+  height: 20px;
+  color: var(--gold);
+}
+.ohl-row span {
+  color: var(--ink2);
+  font-size: 15px;
+}
+.ohl-row b {
+  text-align: right;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}

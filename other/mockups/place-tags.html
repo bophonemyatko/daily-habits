@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tags per place · mockup</title>
+<style>
+:root{color-scheme:dark;--bg:#1f1b17;--card:#29231e;--fill:#3a322b;--ink:#efe7da;--ink2:#a39886;--ink3:#5e544a;--gold:#d9b37a;--red:#d9765f;--glass:rgba(41,35,30,.78);--gline:rgba(255,240,220,.10);
+--serif:ui-serif,"New York","Iowan Old Style","Newsreader",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:#141210;color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;padding:28px 20px 48px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.intro{max-width:800px;margin:0 auto 22px;color:var(--ink2);font-size:15px}
+.intro h1{font-family:var(--serif);font-weight:500;color:var(--ink);font-size:30px;margin:0 0 4px}
+.row2{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;align-items:flex-start}
+.col{width:375px}
+.cap{font-size:14px;color:var(--ink2);margin:0 0 10px;min-height:40px}
+.cap b{color:var(--ink);font-weight:600}
+.phone{position:relative;width:375px;height:812px;border-radius:46px;background:var(--bg);overflow:hidden;box-shadow:0 0 0 10px #0c0b0a,0 0 0 11px #2c2621,0 30px 60px -20px rgba(0,0,0,.8)}
+.scr{height:100%;overflow-y:auto;padding:52px 16px 110px;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sheet{background:#231e1a;height:100%;overflow-y:auto;padding:14px 16px 40px;scrollbar-width:none}
+.sheet::-webkit-scrollbar{display:none}
+.grab{width:38px;height:5px;border-radius:3px;background:#4a4037;margin:0 auto 10px}
+.sh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:12px}
+.sh h3{font-size:17px;font-weight:700;margin:0;text-align:center}
+.sh .l{color:var(--gold);font-size:17px}
+.sh .r{color:var(--gold);font-size:17px;font-weight:700;justify-self:end}
+.group{background:#2b2520;border-radius:16px;overflow:hidden;margin-bottom:12px}
+.ghead{font-size:13px;color:var(--ink2);margin:18px 16px 7px;font-weight:600}
+.pl{padding:10px 12px 12px 14px;position:relative}
+.pl+.pl{border-top:.5px solid #3a322b}
+.plh{display:flex;align-items:center;gap:8px}
+.num{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--c,#3a322b);color:#1f1b17;flex:none}
+.num.e{background:#3a322b;color:var(--ink2)}
+.plh input{flex:1;border:0;background:none;color:var(--ink);font:inherit;font-size:17px;min-height:36px;outline:none}
+.plh input::placeholder{color:var(--ink3)}
+.rmx{width:32px;height:32px;display:grid;place-items:center;color:var(--ink2);border-radius:50%}
+.rmx .i{width:16px;height:16px}
+.tg{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0 30px}
+.tg::-webkit-scrollbar{display:none}
+.t{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:13px;min-height:30px;padding:0 11px 0 9px;border-radius:999px;background:#231e1a;border:1px solid #3a322b;color:var(--ink2)}
+.t i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.t.on{background:color-mix(in srgb,var(--c) 42%,#2b2520);border-color:var(--c);color:var(--ink)}
+.addpl{display:flex;align-items:center;gap:8px;color:var(--gold);font-size:16px;min-height:48px;width:100%;padding:0 14px;border-top:.5px solid #3a322b}
+.addpl .i{width:18px;height:18px}
+.frow{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:0 16px;font-size:17px}
+.frow+.frow{border-top:.5px solid #3a322b}
+.frow span{color:var(--ink2)}
+.pick{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px}
+.pp{display:inline-flex;align-items:center;gap:6px;font-size:15px;background:#3a322b;border-radius:999px;padding:3px 13px 3px 3px;min-height:34px}
+.pp.on{background:var(--ink);color:#1f1b17}
+.av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#1f1b17;background:var(--a)}
+.top{display:flex;align-items:flex-end;justify-content:space-between;padding:4px 2px 10px}
+.date{font-size:15px;font-weight:500;color:var(--ink2)}
+h2.t1{font-family:var(--serif);font-weight:500;font-size:36px;margin:2px 0 0;line-height:1.05}
+.sech{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 10px}
+.sech h3{font-family:var(--serif);font-weight:500;font-size:24px;margin:0}
+.sech span{font-size:14px;color:var(--ink2)}
+.oc{background:var(--card);border:1px solid #332b25;border-radius:20px;padding:14px 14px 14px 18px;margin-bottom:10px;position:relative;overflow:hidden}
+.oc::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--stripe)}
+.ohd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;color:var(--ink2);margin-bottom:6px}
+.stops{list-style:none;margin:0;padding:0;position:relative}
+.stop{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:center;padding:6px 0;position:relative}
+.stop:not(:last-child)::after{content:"";position:absolute;left:17px;top:40px;bottom:-8px;border-left:2px dotted #4a4037}
+.tile{width:36px;height:36px;border-radius:10px;background:var(--c);color:#fff;display:grid;place-items:center;position:relative;z-index:1}
+.tile.none{background:#3a322b;color:var(--ink2)}
+.tile .i{width:20px;height:20px}
+.pn{font-family:var(--serif);font-size:19px;line-height:1.2}
+.ptags{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px}
+.ptag{font-size:12px;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--c) 26%,#29231e);color:color-mix(in srgb,var(--c) 55%,#fff)}
+.ppl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ppl .pp{font-size:14px;background:#332b25;min-height:28px;padding:3px 11px 3px 3px}
+.ppl .av{width:22px;height:22px}
+.empty{color:var(--ink3);font-family:var(--serif);font-style:italic}
+.cal{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid #332b25;border-radius:18px;padding:12px 14px;margin-top:6px}
+.cal b{width:32px;height:32px;border-radius:50%;background:var(--red);color:#1f1b17;display:grid;place-items:center;font-size:16px;font-weight:600}
+.cal .dots{display:flex;gap:3px;justify-content:center;margin-top:4px}
+.cal .dots i{width:6px;height:6px;border-radius:50%;background:var(--c)}
+.cal p{margin:0;font-size:13px;color:var(--ink2)}
+.srch{background:var(--card);border:1px solid #332b25;border-radius:18px;padding:12px 14px;margin-top:14px}
+.srch .fl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.srch .fc{font-size:13px;min-height:30px;padding:0 11px;border-radius:999px;background:#2b2520;border:1px solid #3a322b;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
+.srch .fc.on{background:var(--ink);color:#1f1b17;border-color:var(--ink)}
+.srch .fc i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.hit{font-size:15px}
+.hit small{display:block;color:var(--ink2);font-size:13px}
+.hit mark{background:rgba(217,179,122,.3);color:var(--ink);border-radius:3px;padding:0 2px}
+.lbl{font-size:12px;font-weight:600;color:var(--ink2);margin:16px 4px 6px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+<symbol id="cup" viewBox="0 0 24 24"><path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/></symbol>
+<symbol id="fork" viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1.5-3 4-3 7v3h3"/></symbol>
+<symbol id="tree" viewBox="0 0 24 24"><path d="M12 3l5.5 8h-3l4 6h-13l4-6h-3z"/><path d="M12 17v4"/></symbol>
+<symbol id="sofa" viewBox="0 0 24 24"><path d="M4 11V8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3"/><path d="M2.5 13a1.5 1.5 0 0 1 3 0v2h13v-2a1.5 1.5 0 0 1 3 0v5h-19zM5 18v2M19 18v2"/></symbol>
+<symbol id="ticket" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 0 4 2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 0 0-4V6H3zM14 6v12"/></symbol>
+<symbol id="plane" viewBox="0 0 24 24"><path d="M21 15.5v-2l-8-5V4a1.5 1.5 0 0 0-3 0v4.5l-8 5v2l8-2.5V18l-2.5 1.8V21l4-1 4 1v-1.2L13 18v-5z"/></symbol>
+</svg>
+
+<div class="intro">
+  <h1>Tags on each place</h1>
+  The left screen is clickable: type places, tap tags under each one, add or remove stops. The right screen shows the result live. The whole-outing Tags section goes away; an outing's tags are simply all the tags of its places.
+</div>
+
+<div class="row2">
+<div class="col">
+<p class="cap"><b>Add an outing.</b> Each place gets its own row of tags. Tap a tag to switch it on or off.</p>
+<div class="phone"><div class="sheet" id="sheet"></div></div>
+</div>
+
+<div class="col">
+<p class="cap"><b>What you get.</b> The card lists each stop with its own tags. The calendar dot and search filters use them too.</p>
+<div class="phone"><div class="scr" id="result"></div></div>
+</div>
+</div>
+
+<script>
+const OT=[['cafe','Café','#b8954a','cup'],['food','Food','#b85c4f','fork'],['outdoors','Outdoors','#6f8d68','tree'],['hangout','Hangout','#6e6a9a','sofa'],['event','Event','#a9616f','ticket'],['trip','Trip','#5f8ba0','plane'],['other','Other','#9a7a4e','pin']];
+const ot=k=>OT.find(x=>x[0]===k);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ico=k=>`<svg class="i"><use href="#${k}"/></svg>`;
+const S={places:[{n:'Hotpot House',t:['food']},{n:'Cinema',t:['event']},{n:'Bubble Tea Bar',t:['cafe','hangout']}],who:['Aung','Mya'],filter:'food'};
+const F=[['Aung','#b8a6d9'],['Mya','#9fc4a5'],['Ko Ko','#e0b48a'],['Thiri','#d9a0a8']];
+function sheet(){
+  const el=document.getElementById('sheet');
+  el.innerHTML=`<div class="grab"></div><div class="sh"><span class="l">Cancel</span><h3>New outing</h3><span class="r">Add</span></div>
+  <p class="ghead" style="margin-top:4px">Where did you go?</p>
+  <div class="group" id="pls">${S.places.map((p,i)=>{const c=p.t[0]?ot(p.t[0])[2]:'';return `<div class="pl"><div class="plh"><span class="num${p.t.length?'':' e'}" style="--c:${c}">${i+1}</span><input data-i="${i}" value="${esc(p.n)}" placeholder="${i?'Next place':'First place'}" aria-label="Place ${i+1}">${i?`<button class="rmx" data-rm="${i}" aria-label="Remove place ${i+1}">${ico('x')}</button>`:''}</div><div class="tg">${OT.map(([k,l,col])=>`<button class="t${p.t.includes(k)?' on':''}" style="--c:${col}" data-i="${i}" data-k="${k}" aria-pressed="${p.t.includes(k)}"><i></i>${l}</button>`).join('')}</div></div>`}).join('')}
+  <button class="addpl" data-add>${ico('plus')}Add another place</button></div>
+  <div class="group"><div class="frow">Date<span>Today</span></div><div class="frow">Time<span>7:30 PM</span></div></div>
+  <p class="ghead">With</p><div class="group"><div class="pick">${F.map(([n,c])=>`<button class="pp${S.who.includes(n)?' on':''}" data-who="${esc(n)}"><span class="av" style="--a:${c}">${n[0]}</span>${esc(n)}</button>`).join('')}</div></div>
+  <p class="ghead">Note, rating and Go again stay the same</p>`;
+}
+function result(){
+  const P=S.places.filter(p=>p.n.trim()),all=[...new Set(P.flatMap(p=>p.t))],cols=all.map(k=>ot(k)[2]);
+  const stripe=cols.length?`linear-gradient(${cols.map((c,i)=>`${c} ${Math.round(i/cols.length*100)}% ${Math.round((i+1)/cols.length*100)}%`).join(',')})`:'#3a322b';
+  const first=P.find(p=>p.t.length),dot=first?ot(first.t[0])[2]:'#9a7a4e';
+  const stops=P.length?P.map(p=>{const m=p.t[0]?ot(p.t[0]):null;return `<li class="stop"><span class="tile${m?'':' none'}" style="--c:${m?m[2]:''}">${ico(m?m[3]:'pin')}</span><div><div class="pn">${esc(p.n)}</div>${p.t.length?`<div class="ptags">${p.t.map(k=>`<span class="ptag" style="--c:${ot(k)[2]}">${ot(k)[1]}</span>`).join('')}</div>`:''}</div></li>`}).join(''):'<li class="empty">Type a place on the left</li>';
+  const f=S.filter,hits=P.filter(p=>p.t.includes(f));
+  document.getElementById('result').innerHTML=`<div class="top"><div><div class="date">Sunday, December 13</div><h2 class="t1">Outings</h2></div></div>
+  <div class="sech"><h3>Today</h3><span>1 outing</span></div>
+  <div class="oc" style="--stripe:${stripe}"><div class="ohd"><span>${P.length} ${P.length===1?'place':'places'} · 7:30 PM</span></div><ul class="stops">${stops}</ul>
+  ${S.who.length?`<div class="ppl">${S.who.map(n=>{const c=F.find(x=>x[0]===n)[1];return `<span class="pp"><span class="av" style="--a:${c}">${n[0]}</span>${esc(n)}</span>`}).join('')}</div>`:''}</div>
+  <p class="lbl">On the calendar</p>
+  <div class="cal"><div><b>13</b><div class="dots"><i style="--c:${dot}"></i></div></div><p>One dot per outing, coloured by the first place's first tag.</p></div>
+  <p class="lbl">In search, filtered by tag</p>
+  <div class="srch"><div class="fl">${OT.slice(0,6).map(([k,l,c])=>`<button class="fc${f===k?' on':''}" style="--c:${c}" data-f="${k}"><i></i>${l}</button>`).join('')}</div>
+  ${hits.length?`<div class="hit">${P.map(p=>p.t.includes(f)?`<mark>${esc(p.n)}</mark>`:esc(p.n)).join(' → ')}<small>Matches ${hits.map(p=>esc(p.n)).join(', ')} · Dec 13</small></div>`:`<div class="hit"><small>No place in this outing is tagged ${ot(f)[1]}.</small></div>`}</div>`;
+}
+function draw(){sheet();result()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k){const p=S.places[+b.dataset.i],k=b.dataset.k;p.t.includes(k)?p.t.splice(p.t.indexOf(k),1):p.t.push(k)}
+  else if(b.dataset.rm)S.places.splice(+b.dataset.rm,1);
+  else if(b.hasAttribute('data-add')){S.places.push({n:'',t:[]});draw();document.querySelector(`#pls input[data-i="${S.places.length-1}"]`)?.focus();return}
+  else if(b.dataset.who){const n=b.dataset.who;S.who.includes(n)?S.who.splice(S.who.indexOf(n),1):S.who.push(n)}
+  else if(b.dataset.f)S.filter=b.dataset.f;
+  else return;
+  const sx=document.getElementById('sheet').scrollTop;draw();document.getElementById('sheet').scrollTop=sx});
+document.addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;S.places[+i].n=e.target.value;result()});
+draw();
+</script>
+</body>
+</html>

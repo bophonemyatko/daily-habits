@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trends: line graph preview</title>
+<style>
+:root{color-scheme:dark;--bg:#1f1b17;--card:#29231e;--fill:#3a322b;--ink:#efe7da;--ink2:#a39886;--ink3:#5e544a;--sep:#3a322b;--gold:#d9b37a;
+  --serif:ui-serif,"New York","Iowan Old Style","Newsreader",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:420px;margin:0 auto;padding:22px 16px 60px}
+.date{font-size:14px;color:var(--ink2)}
+h1{font-family:var(--serif);font-weight:500;font-size:38px;margin:0 0 6px;letter-spacing:-.01em}
+.intro{color:var(--ink2);margin:0 0 16px;font-size:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--fill);border-radius:12px;padding:3px;margin:0 0 16px}
+.seg button{font:inherit;font-size:14px;font-weight:600;border:0;background:none;color:var(--ink2);min-height:36px;border-radius:9px;cursor:pointer}
+.seg button.on{background:#4a4038;color:var(--ink)}
+.card{background:var(--card);border:1px solid #332b25;border-radius:24px;padding:18px;margin-bottom:14px}
+.ht{display:flex;align-items:center;gap:12px}
+.tile{width:44px;height:44px;border-radius:13px;background:var(--c);display:grid;place-items:center;flex:none}
+.tile svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ht h3{font-family:var(--serif);font-weight:500;font-size:21px;margin:0}
+.ht p{margin:0;color:var(--ink2);font-size:14px}
+.lbl{font-size:13px;color:var(--ink2);margin:16px 0 8px;font-weight:600}
+.bx{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);margin-top:6px}
+/* current bars, as in the app */
+.bars{display:flex;align-items:flex-end;gap:3px;height:96px;position:relative}
+.bars i{flex:1;background:var(--c);border-radius:5px;min-height:4px}
+.bars i.z{background:var(--fill)}
+.bars i.part{opacity:.42}
+.bars i.mix{background:linear-gradient(0deg,var(--c) 0 var(--ot),transparent var(--ot)),repeating-linear-gradient(135deg,var(--c) 0 2.5px,color-mix(in srgb,var(--c) 25%,var(--card)) 2.5px 5px)}
+.goal{position:absolute;left:0;right:0;border-top:1.5px dashed var(--ink3);pointer-events:none}
+/* new line chart */
+.lc{position:relative;touch-action:pan-y}
+.lc svg{width:100%;height:auto;display:block;overflow:visible}
+.lc text{font-size:11px;fill:var(--ink2);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.lc .v{font-size:13px;fill:var(--ink);font-weight:600}
+.lbl{display:flex;justify-content:space-between;gap:8px}
+.rd{font-weight:500;color:var(--ink);white-space:nowrap}
+.rd span{color:var(--ink2)}
+.key{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin-top:10px}
+.key i{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:5px;background:var(--c)}
+.key i.ln{width:16px;height:2.5px;border-radius:2px;vertical-align:3px}
+.key i.dl{width:16px;height:2px;border-radius:0;vertical-align:3px;background:repeating-linear-gradient(90deg,var(--c) 0 2px,transparent 2px 5px);opacity:.8}
+.key i.dot{width:9px;height:9px;border-radius:50%;background:var(--c);vertical-align:0}
+.key i.ring{width:9px;height:9px;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 2px var(--c);vertical-align:0}
+.note{font-size:13px;color:var(--ink2);margin:4px 2px 18px}
+.note b{color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+  <div class="date">Preview · sample data</div>
+  <h1>Line graph</h1>
+  <p class="intro">This is the “Last 30 days” chart on each habit’s Trends page. Switch between the current bars and the new line, then drag or tap across the line to see any day.</p>
+  <div class="seg" role="group" aria-label="Chart style">
+    <button data-m="bars">Bars (now)</button>
+    <button data-m="line" class="on">Line (new)</button>
+  </div>
+  <div id="cards"></div>
+  <p class="note"><b>How the line reads:</b> filled dots are days you met your goal and hollow dots are days you didn’t. Days you didn’t log drop to the bottom. For Pray, the solid line is all prayers and the dotted line under it is prayers on time, so the gap between them is the ones you made up.</p>
+</main>
+<script>
+const today=new Date(2026,11,14);
+const days=[...Array(30)].map((_,i)=>{const d=new Date(today);d.setDate(d.getDate()-29+i);return d});
+const fd=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const ICON={moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>'};
+// sample data shaped like the app's sample: pray = total with some made up; water = cups
+const pray=[5,4,4,3,5,4,5,0,5,4,3,4,5,5,4,3,5,5,4,5,5,4,3,4,5,4,4,5,5,4].map((v,i)=>({v,mu:[0,1,2,0,1,0,2,0,1,1,1,0,1,2,0,1,1,0,1,1,0,1,0,1,2,0,1,1,0,1][i]}));
+const water=[3,5,6,4,5,2,5,5,6,3,4,5,0,5,6,5,4,3,5,6,5,5,4,6,5,3,5,6,4,3].map(v=>({v,mu:0}));
+const H=[{id:'pray',name:'Pray',sub:'5 prayers a day',unit:['prayer','prayers'],c:'#7f7bc2',icon:'moon',goal:5,data:pray,mk:true},
+         {id:'water',name:'Drink water',sub:'5 cups a day',unit:['cup','cups'],c:'#5f86a6',icon:'drop',goal:5,data:water,mk:false}];
+let mode='line';
+
+function bars(h){const sc=Math.max(h.goal,...h.data.map(x=>x.v));
+  return `<div class="bars"><div class="goal" style="bottom:${h.goal/sc*100}%"></div>${h.data.map(x=>{const L=h.mk&&x.v>0?x.mu:0;
+    return `<i class="${x.v<=0?'z':x.v<h.goal?'part':''} ${L?'mix':''}" style="height:${x.v<=0?4:Math.max(6,x.v/sc*100)}%;${L?`--ot:${Math.round((x.v-L)/x.v*100)}%`:''}"></i>`}).join('')}</div>`}
+
+function line(h){
+  const VW=320,VH=150,T=18,B=VH-22,L=6,R=VW-6,max=Math.max(h.goal,...h.data.map(x=>x.v))*1.12;
+  const x=i=>L+i*(R-L)/(h.data.length-1),y=v=>B-(v/max)*(B-T);
+  const P=h.data.map((d,i)=>[x(i),y(d.v)]),O=h.data.map((d,i)=>[x(i),y(d.v-d.mu)]);
+  const segs=a=>{const n=a.length,dx=[],m=[],t=[];for(let i=0;i<n-1;i++){dx[i]=a[i+1][0]-a[i][0];m[i]=(a[i+1][1]-a[i][1])/dx[i]}
+    t[0]=m[0];t[n-1]=m[n-2];for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:(m[i-1]+m[i])/2;
+    for(let i=0;i<n-1;i++){if(m[i]===0){t[i]=t[i+1]=0;continue}const al=t[i]/m[i],be=t[i+1]/m[i],q=al*al+be*be;if(q>9){const k=3/Math.sqrt(q);t[i]=k*al*m[i];t[i+1]=k*be*m[i]}}
+    return a.slice(0,-1).map((p,i)=>{const q=a[i+1],h=dx[i]/3;return[p,[p[0]+h,p[1]+t[i]*h],[q[0]-h,q[1]-t[i+1]*h],q]})};
+  const f=p=>p[0].toFixed(1)+','+p[1].toFixed(1);
+  const path=a=>'M'+f(a[0])+segs(a).map(s=>'C'+f(s[1])+' '+f(s[2])+' '+f(s[3])).join('');
+  const back=a=>segs(a).reverse().map(s=>'C'+f(s[2])+' '+f(s[1])+' '+f(s[0])).join('');
+  const area=a=>path(a)+`L${R},${B}L${L},${B}Z`;
+  const band=path(P)+'L'+f(O[O.length-1])+back(O)+'Z';
+  const gy=y(h.goal).toFixed(1),last=P[P.length-1],lv=h.data[h.data.length-1].v;
+  return `<div class="lc" data-h="${h.id}"><svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="${h.name}, last 30 days">
+  <defs><linearGradient id="g-${h.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${h.c}" stop-opacity=".42"/><stop offset="1" stop-color="${h.c}" stop-opacity=".04"/></linearGradient>
+  <pattern id="s-${h.id}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.2" height="5" fill="${h.c}" opacity=".75"/></pattern></defs>
+  <line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="#3a322b"/>
+  <line x1="${L}" x2="${R}" y1="${gy}" y2="${gy}" stroke="#a39886" stroke-opacity=".5" stroke-dasharray="3 4"/><text x="${L}" y="${gy-5}">Goal ${h.goal}</text>
+  ${h.mk?`<path d="${path(O)}" fill="none" stroke="${h.c}" stroke-opacity=".6" stroke-width="1.6" stroke-dasharray="1 4.5" stroke-linecap="round"/>`:''}
+  <path d="${path(P)}" fill="none" stroke="${h.c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  ${P.map((p,i)=>{const met=h.data[i].v>=h.goal,isL=i===P.length-1;return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${isL?5:2.8}" fill="${met?h.c:'#29231e'}" stroke="${h.c}" stroke-width="${met?0:1.6}"/>`}).join('')}
+  <text class="v" x="${(last[0]-4).toFixed(1)}" y="${(last[1]-10).toFixed(1)}" text-anchor="end">${lv}</text>
+  <line class="cur" x1="0" x2="0" y1="${T-6}" y2="${B}" stroke="#efe7da" stroke-opacity="0" stroke-width="1"/>
+  <circle class="cdot" r="6" fill="none" stroke="#efe7da" stroke-width="2" stroke-opacity="0"/>
+  </svg></div>
+  <div class="bx"><span>${fd(days[0])}</span><span>${fd(days[15])}</span><span>Today</span></div>
+  <div class="key">${h.mk?'<span><i class="ln"></i>All prayers</span><span><i class="dl"></i>On time</span>':''}<span><i class="dot"></i>Goal met</span><span><i class="ring"></i>Under goal</span></div>`}
+
+function draw(){
+  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
+  document.getElementById('cards').innerHTML=H.map(h=>`<section class="card" style="--c:${h.c}">
+    <div class="ht"><span class="tile">${'<svg viewBox="0 0 24 24">'+ICON[h.icon]+'</svg>'}</span><div><h3>${h.name}</h3><p>${h.sub}</p></div></div>
+    <p class="lbl"><span>Last 30 days${h.mk&&mode==='bars'?' · striped part = made up':''}</span><span class="rd"></span></p>
+    ${mode==='bars'?bars(h)+`<div class="bx"><span>${fd(days[0])}</span><span>Today</span></div>`:line(h)}</section>`).join('');
+  document.querySelectorAll('.lc').forEach(wire)}
+
+function wire(el){const h=H.find(x=>x.id===el.dataset.h),svg=el.querySelector('svg'),tip=el.closest('.card').querySelector('.rd'),cur=el.querySelector('.cur'),cd=el.querySelector('.cdot');
+  const at=e=>{const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*320,i=Math.max(0,Math.min(29,Math.round((px-6)/(308/29))));return i};
+  const show=e=>{const i=at(e),c=svg.querySelectorAll('circle:not(.cdot)')[i],cx=+c.getAttribute('cx'),cy=+c.getAttribute('cy'),d=h.data[i],r=svg.getBoundingClientRect();
+    cur.setAttribute('x1',cx);cur.setAttribute('x2',cx);cur.setAttribute('stroke-opacity',.35);cd.setAttribute('cx',cx);cd.setAttribute('cy',cy);cd.setAttribute('stroke-opacity',1);
+    const u=d.v===1?h.unit[0]:h.unit[1];tip.innerHTML=`<b>${i===29?'Today':fd(days[i])}</b> · ${d.v?d.v+' '+u:'nothing logged'}${d.mu?` <span>· ${d.mu} made up</span>`:''}`;
+    };
+  const hide=()=>{tip.innerHTML='';cur.setAttribute('stroke-opacity',0);cd.setAttribute('stroke-opacity',0)};
+  el.addEventListener('pointerdown',e=>{show(e)});el.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)show(e)});
+  el.addEventListener('pointerleave',hide);el.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')setTimeout(hide,1400)})}
+
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;draw()}});
+draw();
+</script>
+</body>
+</html>

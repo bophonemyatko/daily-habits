@@ -6,12 +6,15 @@ import { todayKey } from '../domain/dates.js';
    Keys set later while the app runs: detail (open habit or exercise in Trends), loadError, daysLoaded,
    olderDays, olderDaysLoaded, loadingOlder, outingsLoaded, outingsError, sparkPoints, setsChartMode,
    sleepRangeDays, exerciseChartMode, logHabitId (habit whose sheet is open), deleteArmed (second tap deletes),
-   undoAction, backupStatus, backupBusy, backupError, lastBackupAt. */
+   undoAction, backupStatus, backupBusy, backupError, lastBackupAt,
+   backupDirDraft (text in the Change folder field while it is open). */
 export const state = {
   habits: {},
   days: {},
   pending: {},
   outings: {},
+  outingView: 'days',
+  outingYear: null,
   outingDay: null,
   outingMonth: null,
   outingSearchOpen: false,

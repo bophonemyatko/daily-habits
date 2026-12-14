@@ -2,7 +2,7 @@
    IDEA Apple Fitness and Health: glowing rings on black, widget-like cards that fill with colour when done
    PICTURE large gradient rings on a black card, one ring per habit, closing as the day goes on
    COLOUR iOS grouped grey (black at night), white cards, each habit in an iOS system colour with a light-to-deep gradient
-   TYPE SF Pro via the system font (Inter fallback); numbers in SF Pro Rounded (Nunito fallback)
+   TYPE the system font (SF Pro on Apple devices); numbers in SF Pro Rounded. No web fonts, so nothing loads from the internet
    LAYOUT phone: title, week strip, ring card, habit cards, floating glass tab bar. 900px+: rings column sticky left, cards right */
 :root {
   color-scheme: light dark;
@@ -18,7 +18,7 @@
   --glass: light-dark(rgba(255,255,255,.66),rgba(44,44,48,.62));
   --gline: light-dark(rgba(255,255,255,.85),rgba(255,255,255,.14));
   --shadow: light-dark(rgba(0,0,0,.10),rgba(0,0,0,.5));
-  --round: ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;
+  --round: ui-rounded,"SF Pro Rounded",system-ui,sans-serif;
 }
 :root[data-theme=light] {
   color-scheme: light;
