@@ -48,7 +48,7 @@ h1{font-size:36px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:
 .hero-h b{font-family:var(--round);font-size:28px;font-weight:800;letter-spacing:-.01em}
 .hero-h b small{font-size:15px;opacity:.6;margin-left:2px}
 .hero-b{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
-.hero .rg{width:clamp(150px,42vw,210px);height:auto;display:block;filter:drop-shadow(0 0 18px rgba(255,255,255,.06))}
+.hero .rg{width:clamp(150px,42vw,210px);height:auto;display:block}
 .legend{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .legend li{display:grid;gap:0}
 .legend .ln{font-size:15px;color:rgba(255,255,255,.7);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -235,8 +235,10 @@ a.tc:active{transform:scale(.98)}
    Habit cards are bands that fill left to right with the habit's colour as the day's goal is met. */
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 :root{--bg:#1f1b17;--card:#29231e;--fill:#3a322b;--ink:#efe7da;--ink2:#a39886;--ink3:#5e544a;--sep:#3a322b;--blue:#d9b37a;--gold:#d9b37a;--red:#d9765f;
-  --glass:rgba(41,35,30,.78);--gline:rgba(255,240,220,.10);--shadow:rgba(0,0,0,.55);--serif:ui-serif,"New York","Iowan Old Style","Newsreader",Georgia,serif;--round:var(--serif)}
+  --glass:#2c2621;--gline:rgba(255,240,220,.10);--shadow:rgba(0,0,0,.55);--serif:ui-serif,"New York","Iowan Old Style","Newsreader",Georgia,serif;--round:var(--serif)}
 body{background:var(--bg)}
+.glassbtn,.tabs,#toast{-webkit-backdrop-filter:none;backdrop-filter:none}
+#toast{background:#3a322b}
 h1,.sec,h3,.find,.sh-head h2{font-family:var(--serif);font-weight:500;letter-spacing:-.01em}
 h1{font-size:36px}
 .sec{font-size:24px}
@@ -852,7 +854,7 @@ function vOut(){
   if(S.osr)return vOSearch();
   const t=today(),k=S.od||t,m=S.om||k.slice(0,7),[y,mo]=m.split('-').map(Number),first=new Date(y,mo-1,1),lead=(first.getDay()+6)%7,dim=new Date(y,mo,0).getDate();
   const head=`<div class="top"><div><div class="date">${esc(fd(t,{weekday:'long',month:'long',day:'numeric'}))}</div><h1>Outings</h1></div><div class="tbtns"><button class="glassbtn" data-act="osearch" aria-label="Search outings">${ico('search')}</button><button class="glassbtn" data-act="onew" aria-label="New outing">${ico('plus')}</button></div></div>`;
-  if(S.mode==='loading')return head+'<p class="note">Loading your outings…</p>';
+  if(S.mode==='loading'||(S.mode==='live'&&!S.outsLoaded&&!S.outsErr&&!outs().length))return head+'<p class="note">Loading your outings…</p>';
   const all=outs(),by={};all.forEach(o=>(by[o.d]=by[o.d]||[]).push(o));
   let cells='';for(let i=0;i<lead;i++)cells+='<span></span>';
   for(let d=1;d<=dim;d++){const dk=`${m}-${pad(d)}`,a=by[dk]||[];
@@ -1197,7 +1199,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!S.form||!t.id.startsW
 document.addEventListener('keydown',e=>{if(!S.sheet)return;if(e.key==='Escape'){if(S.sheet==='out'&&S.of&&S.of.nt!=null){const i=S.of.nt;S.of.nt=null;$('#o-places').innerHTML=oPlaces();$(`[data-act=ontopen][data-i="${i}"]`)?.focus();return}close()}
   else if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();if(S.sheet==='gym'){const id=e.target.id;if(id==='x-new')$('[data-act=exadd]:not([data-x])')?.click();else $(`[data-act=setadd][data-i="${id.split('-').pop()}"]`)?.click()}else if(S.sheet==='log')($('[data-act=logadd]')||$('[data-act=pgset]')||$('[data-act=pslog]')).click();else if(S.sheet==='out'){const id=e.target.id;if(id==='o-new')oAddF();else if(id.startsWith('o-nt-'))oAddTag(+id.slice(5));else saveOut()}else save()}});
 
-function route(){const[h,d]=location.hash.slice(1).split('/');S.tab=['today','trends','outings','habits'].includes(h)?h:'today';S.detail=S.tab==='trends'&&d?decodeURIComponent(d):null;render();scrollTo(0,0)}
+function route(){const[h,d]=location.hash.slice(1).split('/');S.tab=['today','trends','outings','habits'].includes(h)?h:'today';if(S.tab==='outings')subOuts();S.detail=S.tab==='trends'&&d?decodeURIComponent(d):null;render();scrollTo(0,0)}
 addEventListener('hashchange',route);
 setInterval(()=>{const t=today();if(t!==S.lastT){if(S.sel===S.lastT)S.sel=t;S.lastT=t;render()}},60000);
 
@@ -1277,7 +1279,7 @@ function drawIcon(){const c=document.createElement('canvas');c.width=c.height=25
   return c.toDataURL('image/png')}
 async function initDesk(){
   try{desk=window.claude&&window.claude.use?await window.claude.use('desktop'):null}catch(e){desk=null}
-  if(desk?.fs){desk.app.dock.setIcon(drawIcon()).catch(()=>{});S.bk=await desk.permissions.state('full-access').catch(()=>'unavailable');render();autoBk()}
+  if(desk?.fs){subOuts();desk.app.dock.setIcon(drawIcon()).catch(()=>{});S.bk=await desk.permissions.state('full-access').catch(()=>'unavailable');render();autoBk()}
   else if(desk?.install&&S.mode!=='demo'){const st=await desk.install.state().catch(()=>'unavailable');S.bk=st==='available'?'install':st==='installed'?'installed':'elsewhere';render()}
 }
 async function loadOlder(from){
@@ -1287,6 +1289,9 @@ async function loadOlder(from){
   catch(e){console.error(e);toast('Couldn’t load your oldest days. Recent ones are fine.')}
   S.olderBusy=false;
 }
+let outSub=false;
+function subOuts(){if(outSub||!db)return;outSub=true;
+  db.collection('outings').onSnapshot(s=>{S.outs=Object.fromEntries(s.docs.map(x=>[x.id,{...x.data(),id:x.id}]));if(!s.metadata.fromCache)S.outsLoaded=true;S.outsErr=false;if(S.tab==='outings'){if(S.osr){const r=$('#ores');if(r)r.innerHTML=oRes()}else render()}autoBk()},e=>{console.error(e);S.outsErr=true;if(S.tab==='outings'&&!S.osr)render()});}
 async function boot(){
   route();
   let d=null;try{d=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){d=null}
@@ -1294,7 +1299,7 @@ async function boot(){
   db=d;initDesk();const timer=setTimeout(()=>{S.slow=true;render()},10000);
   const fail=e=>{console.error(e);clearTimeout(timer);S.err=(e&&(e.code||e.message))||true;if(S.mode==='loading')S.mode='live';render()};
   db.collection('habits').onSnapshot(s=>{S.habits=Object.fromEntries(s.docs.map(x=>[x.id,{...x.data(),id:x.id}]));S.mode='live';if(!s.metadata.fromCache){clearTimeout(timer);S.slow=false}render();autoBk()},fail);
-  db.collection('outings').onSnapshot(s=>{S.outs=Object.fromEntries(s.docs.map(x=>[x.id,{...x.data(),id:x.id}]));if(!s.metadata.fromCache)S.outsLoaded=true;S.outsErr=false;if(S.tab==='outings'){if(S.osr){const r=$('#ores');if(r)r.innerHTML=oRes()}else render()}autoBk()},e=>{console.error(e);S.outsErr=true;if(S.tab==='outings'&&!S.osr)render()});
+  if(S.tab==='outings')subOuts();
   db.collection('days').orderBy('d','desc').limit(500).onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]=x.data()});const was=S.days,wl=S.daysLoaded;S.days={...S.older,...o};S.daysLoaded=s.docs.length<500||S.olderDone;if(S.mode==='live'&&(wl!==S.daysLoaded||!sameDays(was,S.days)))render();if(s.docs.length>=500&&!S.olderBusy&&!S.olderDone)loadOlder(s.docs[s.docs.length-1].id);else autoBk()},fail);
 }
 boot();
