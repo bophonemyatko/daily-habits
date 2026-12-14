@@ -1,0 +1,28 @@
+/* VOICE everyday and calm, a personal companion that rewards you a little every time you tap
+   IDEA Apple Fitness and Health: glowing rings on black, widget-like cards that fill with colour when done
+   PICTURE large gradient rings on a black card, one ring per habit, closing as the day goes on
+   COLOUR iOS grouped grey (black at night), white cards, each habit in an iOS system colour with a light-to-deep gradient
+   TYPE SF Pro via the system font (Inter fallback); numbers in SF Pro Rounded (Nunito fallback)
+   LAYOUT phone: title, week strip, ring card, habit cards, floating glass tab bar. 900px+: rings column sticky left, cards right */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f2f2f7,#000);
+  --card: light-dark(#fff,#1c1c1e);
+  --fill: light-dark(#ececf1,#2c2c2e);
+  --ink: light-dark(#000,#fff);
+  --ink2: light-dark(#6c6c70,#98989f);
+  --ink3: light-dark(#c7c7cc,#48484a);
+  --sep: light-dark(#dcdce0,#38383a);
+  --blue: light-dark(#007aff,#0a84ff);
+  --red: light-dark(#ff3b30,#ff453a);
+  --glass: light-dark(rgba(255,255,255,.66),rgba(44,44,48,.62));
+  --gline: light-dark(rgba(255,255,255,.85),rgba(255,255,255,.14));
+  --shadow: light-dark(rgba(0,0,0,.10),rgba(0,0,0,.5));
+  --round: ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;
+}
+:root[data-theme=light] {
+  color-scheme: light;
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+}

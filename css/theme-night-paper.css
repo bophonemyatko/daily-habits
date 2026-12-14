@@ -1,0 +1,236 @@
+/* NIGHT PAPER (design P): warm dark brown paper, serif titles and numbers, earthy habit colours.
+   Habit cards are bands that fill left to right with the habit's colour as the day's goal is met. */
+:root, :root[data-theme=light], :root[data-theme=dark] {
+  color-scheme: dark;
+}
+:root {
+  --bg: #1f1b17;
+  --card: #29231e;
+  --fill: #3a322b;
+  --ink: #efe7da;
+  --ink2: #a39886;
+  --ink3: #5e544a;
+  --sep: #3a322b;
+  --blue: #d9b37a;
+  --gold: #d9b37a;
+  --red: #d9765f;
+  --glass: #2c2621;
+  --gline: rgba(255,240,220,.10);
+  --shadow: rgba(0,0,0,.55);
+  --serif: ui-serif,"New York","Iowan Old Style","Newsreader",Georgia,serif;
+  --round: var(--serif);
+}
+body {
+  background: var(--bg);
+}
+.glassbtn, .tabs, #toast {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+#toast {
+  background: #3a322b;
+}
+h1, .sec, h3, .find, .sh-head h2 {
+  font-family: var(--serif);
+  font-weight: 500;
+  letter-spacing: -.01em;
+}
+h1 {
+  font-size: 36px;
+}
+.sec {
+  font-size: 24px;
+}
+h3 {
+  font-size: 19px;
+}
+.date {
+  font-weight: 500;
+}
+.num, .stat b, .legend .lv, .hero-h b, .streak, .big, .qb {
+  font-family: var(--serif);
+  font-weight: 500;
+  letter-spacing: -.01em;
+}
+.qb.ghost {
+  font-family: inherit;
+}
+.card {
+  box-shadow: none;
+  border: 1px solid #332b25;
+}
+.note {
+  background: #2e2721;
+  border: 1px solid #3a322b;
+}
+.hero {
+  background: #29231e;
+  border: 1px solid #332b25;
+  box-shadow: none;
+}
+.hero-f {
+  border-top-color: #3a322b;
+}
+.hero .link {
+  color: var(--gold);
+}
+.legend .ln {
+  color: var(--ink2);
+}
+.wd.sel b {
+  background: var(--ink);
+  color: var(--bg);
+}
+.wd.now b {
+  color: var(--red);
+}
+.wd.sel.now b {
+  background: var(--red);
+  color: #1f1b17;
+}
+.list {
+  gap: 0;
+  margin: 0 -16px;
+  border-top: 1px solid #2c2621;
+}
+.hb, .hb.done {
+  --on: var(--ink);
+  --onk: #1f1b17;
+  --off: rgba(255,240,220,.12);
+  --sub: rgba(239,231,218,.78);
+  background: color-mix(in srgb,var(--c) 24%,var(--bg));
+  color: var(--ink);
+  border-radius: 0;
+  box-shadow: none;
+  border-bottom: 1px solid #2c2621;
+  padding: 18px 20px;
+  isolation: isolate;
+}
+.hb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--c);
+  z-index: 0;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--fs,0));
+  transition: transform .7s cubic-bezier(.2,.8,.2,1);
+}
+.hb.done::after {
+  display: none;
+}
+.hb>* {
+  position: relative;
+  z-index: 1;
+}
+.tile, .hb.done .tile {
+  background: rgba(0,0,0,.18);
+  box-shadow: inset 0 0 0 1px rgba(255,240,220,.14);
+  color: var(--ink);
+}
+.num, .hb.done .num {
+  color: var(--ink);
+}
+.num small {
+  opacity: .6;
+}
+.chk {
+  border-color: rgba(239,231,218,.5);
+}
+.hb.done .chk {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #1f1b17;
+}
+.pm.add {
+  box-shadow: none;
+}
+.pill, .hb.done .pill {
+  color: rgba(239,231,218,.45);
+}
+.pill.on, .pill.on:not(.done .pill) {
+  background: var(--ink);
+  color: #1f1b17;
+}
+.chip.late {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.meter {
+  background: rgba(255,240,220,.14);
+}
+.meter i, .hb.done .meter i {
+  background: var(--ink);
+}
+@media(min-width:700px) {
+  .list {
+    margin: 0;
+    gap: 12px;
+    border-top: 0;
+  }
+  .hb, .hb.done {
+    border-radius: 22px;
+    border-bottom: 0;
+  }
+}
+.tile.lg, .tile.sm, .th .tile {
+  background: var(--c);
+  box-shadow: none;
+  color: #fff;
+}
+.stat {
+  background: #332b25;
+}
+.stat b {
+  color: color-mix(in srgb,var(--c,var(--ink)) 62%,#fff);
+}
+.legend .lv {
+  color: color-mix(in srgb,var(--c) 62%,#fff);
+}
+.streak {
+  background: color-mix(in srgb,var(--c) 22%,#332b25);
+  color: color-mix(in srgb,var(--c) 70%,#fff);
+}
+.bars i {
+  background: var(--c);
+}
+.btn {
+  background: #29231e;
+  border: 1px solid #3a322b;
+  color: var(--gold);
+}
+.btn.primary {
+  background: var(--c,var(--gold));
+  border: 0;
+  color: #1f1b17;
+  box-shadow: none;
+}
+.tabs a {
+  color: var(--ink2);
+}
+.tabs a.on {
+  color: var(--gold);
+  background: rgba(255,240,220,.08);
+}
+.glassbtn {
+  color: var(--gold);
+}
+.sheet {
+  background: #231e1a;
+}
+.group {
+  background: #2b2520;
+}
+.seg button.on {
+  background: #3e352d;
+  box-shadow: none;
+}
+#toast {
+  background: rgba(52,44,38,.94);
+  color: var(--ink);
+}
+#toast button {
+  color: var(--gold);
+}
+.find em {
+  color: var(--gold);
+}
