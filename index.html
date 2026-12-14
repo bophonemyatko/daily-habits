@@ -411,6 +411,12 @@ h3{font-size:19px}
 .tch{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:34px;padding:0 12px 0 10px;border-radius:999px;background:#231e1a;border:1px solid #3a322b;color:var(--ink2)}
 .tch i{width:8px;height:8px;border-radius:50%;background:var(--c)}
 .tch.act{background:color-mix(in srgb,var(--c) 42%,#2b2520);border-color:var(--c);color:var(--ink)}
+.tch.add{border-style:dashed;color:var(--gold);padding:0 12px 0 8px;gap:4px}
+.tch.add .i{width:15px;height:15px}
+.ntw{display:inline-flex;align-items:center;gap:4px}
+.ntw input{width:140px;height:34px;border-radius:999px;background:#231e1a;border:1px solid var(--gold);color:var(--ink);padding:0 12px;font:inherit;font-size:14px;outline:none}
+.ntw input::placeholder{color:var(--ink3)}
+.ntw button{color:var(--gold);font-weight:600;font-size:14px;min-height:34px;padding:0 8px}
 .ohd{font-size:14px;color:var(--ink2);margin-bottom:4px}
 .stops{list-style:none;margin:0;padding:0}
 .stop{display:flex;gap:12px;align-items:center;padding:4px 0;position:relative}
@@ -520,7 +526,7 @@ bed:'<path d="M3 19V6M3 14h18v5M21 14v-2.5A2.5 2.5 0 0 0 18.5 9H11v5"/><circle c
 pen:'<path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/><path d="M14 7l3 3"/>',
 music:'<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
 cup:'<path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/>',
-clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',fork:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1.5-3 4-3 7v3h3"/>',tree:'<path d="M12 3l5.5 8h-3l4 6h-13l4-6h-3z"/><path d="M12 17v4"/>',sofa:'<path d="M4 11V8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3"/><path d="M2.5 13a1.5 1.5 0 0 1 3 0v2h13v-2a1.5 1.5 0 0 1 3 0v5h-19zM5 18v2M19 18v2"/>',ticket:'<path d="M3 8a2 2 0 0 0 0 4 2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 0 0-4V6H3zM14 6v12"/>',plane:'<path d="M21 15.5v-2l-8-5V4a1.5 1.5 0 0 0-3 0v4.5l-8 5v2l8-2.5V18l-2.5 1.8V21l4-1 4 1v-1.2L13 18v-5z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',again:'<path d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4"/>',plus:'<path d="M12 5v14M5 12h14"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>'};
+clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',tag:'<path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.4 1.4 0 0 1 0 2l-6.5 6.5a1.4 1.4 0 0 1-2 0z"/><circle cx="8" cy="8" r="1.5"/>',pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',fork:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1.5-3 4-3 7v3h3"/>',tree:'<path d="M12 3l5.5 8h-3l4 6h-13l4-6h-3z"/><path d="M12 17v4"/>',sofa:'<path d="M4 11V8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3"/><path d="M2.5 13a1.5 1.5 0 0 1 3 0v2h13v-2a1.5 1.5 0 0 1 3 0v5h-19zM5 18v2M19 18v2"/>',ticket:'<path d="M3 8a2 2 0 0 0 0 4 2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 0 0-4V6H3zM14 6v12"/>',plane:'<path d="M21 15.5v-2l-8-5V4a1.5 1.5 0 0 0-3 0v4.5l-8 5v2l8-2.5V18l-2.5 1.8V21l4-1 4 1v-1.2L13 18v-5z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',again:'<path d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4"/>',plus:'<path d="M12 5v14M5 12h14"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>'};
 const PICK=['star','moon','book','drop','dumbbell','walk','heart','leaf','sun','flame','bed','pen','music','cup'];
 const ico=(k,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||IC.star}</svg>`;
 const pad=n=>String(n).padStart(2,'0');
@@ -810,8 +816,13 @@ ${bkCard()}<p class="foot">Tap a habit to edit it. Your log syncs to every devic
    plus places, place, types and type, kept as plain copies (all place names, the first, every tag, the first tag).
    Older outings have no stops, only place/type or places/types: stp() reads every shape and gives their tags to the first place. */
 const OT=[['cafe','Café','yellow','cup'],['food','Food','red','fork'],['outdoors','Outdoors','green','tree'],['hangout','Hangout','indigo','sofa'],['event','Event','pink','ticket'],['trip','Trip','cyan','plane'],['other','Other','brown','pin']];
-const otOf=t=>OT.find(x=>x[0]===t)||OT[OT.length-1];
-const okT=t=>OT.some(x=>x[0]===t);
+/* Custom tags are stored as their own name (any tag that isn't a built-in key). Their colour comes from the name. */
+const CUST=['orange','mint','teal','blue','purple'];
+const otOf=t=>{const b=OT.find(x=>x[0]===t);if(b)return b;if(typeof t==='string'&&t.trim()){let h=0;for(const c of nk(t))h=(h*31+c.charCodeAt(0))>>>0;return[t,t,CUST[h%CUST.length],'tag']}return OT[OT.length-1]};
+const okT=t=>typeof t==='string'&&t.trim().length>0&&t.length<=24;
+function tagList(){const m=new Map();const bump=t=>{if(OT.some(x=>x[0]===t))return;const k=nk(t),e=m.get(k)||{t,c:0};e.c++;m.set(k,e)};
+  outs().forEach(o=>stp(o).forEach(x=>x.t.forEach(bump)));if(S.of)S.of.stops.forEach(x=>x.t.forEach(t=>{if(!m.has(nk(t)))bump(t)}));
+  const cu=[...m.values()].sort((a,b)=>b.c-a.c||a.t.localeCompare(b.t)).map(e=>otOf(e.t));return OT.slice(0,-1).concat(cu,[OT[OT.length-1]])}
 const stp=o=>{if(Array.isArray(o.stops)){const a=o.stops.map(x=>({n:String(x&&x.n||'').trim(),t:[...new Set(x&&Array.isArray(x.t)?x.t.filter(okT):[])]})).filter(x=>x.n);if(a.length)return a}
   const P=(Array.isArray(o.places)?o.places:[]).map(x=>String(x||'').trim()).filter(Boolean),L=P.length?P:o.place?[String(o.place).trim()]:[],T=[...new Set((Array.isArray(o.types)?o.types:o.type?[o.type]:[]).filter(okT))];
   return L.map((n,i)=>({n,t:i?[]:T}))};
@@ -870,7 +881,7 @@ function oRes(){
   if(q)L=L.filter(o=>[...plc(o),o.note,...(o.who||[])].some(x=>nk(x).includes(q)));
   const fm=q&&!fsel?fs.filter(f=>nk(f.n).includes(q)):fs;
   const chips=fsel?`<div class="fl" role="group" aria-label="Friend"><button class="fc act" data-act="ofr" data-v="" aria-label="Stop filtering by ${esc(fsel.n)}">${av(fsel.n)}${esc(fsel.n)}${ico('x')}</button></div>`:fm.length?`<div class="fl" role="group" aria-label="Friends">${fm.slice(0,20).map(f=>`<button class="fc" data-act="ofr" data-v="${esc(nk(f.n))}">${av(f.n)}${esc(f.n)}<b>${f.c}</b></button>`).join('')}</div>`:'';
-  const types=all.length?`<div class="fl" role="group" aria-label="Type"><button class="fc${S.oty?'':' act'}" data-act="oty" data-v="" aria-pressed="${!S.oty}">Any tag</button>${OT.map(([v,l,c])=>`<button class="fc${S.oty===v?' act':''}" data-act="oty" data-v="${v}" aria-pressed="${S.oty===v}" style="--c:${col(c)}"><i class="sw2"></i>${l}</button>`).join('')}</div>`:'';
+  const types=all.length?`<div class="fl" role="group" aria-label="Type"><button class="fc${S.oty?'':' act'}" data-act="oty" data-v="" aria-pressed="${!S.oty}">Any tag</button>${tagList().map(([v,l,c])=>`<button class="fc${S.oty===v?' act':''}" data-act="oty" data-v="${esc(v)}" aria-pressed="${S.oty===v}" style="--c:${col(c)}"><i class="sw2"></i>${esc(l)}</button>`).join('')}</div>`:'';
   let sum='';
   if(fsel){const W=all.filter(o=>(o.who||[]).some(n=>nk(n)===S.ofr)),pl=new Set(W.flatMap(o=>plc(o).map(nk))).size,tc={};W.forEach(o=>tys(o).forEach(x=>{tc[x]=(tc[x]||0)+1}));
     const top=Object.entries(tc).sort((a,b)=>b[1]-a[1])[0],t=today(),ms=[...Array(12)].map((_,i)=>{const d=pk(t.slice(0,7)+'-01');d.setMonth(d.getMonth()-11+i);return key(d).slice(0,7)}),cn=ms.map(m=>W.filter(o=>o.d.startsWith(m)).length),mx=Math.max(1,...cn);
@@ -881,12 +892,15 @@ function oRes(){
   const none=L.length?'':`<div class="card empty" style="margin-top:14px"><p>${all.length?'No outings match that.':'Outings you add show up here.'}</p></div>`;
   return chips+types+sum+list+none;
 }
-const oPlaces=()=>S.of.stops.map((x,i)=>{const m=x.t.length?otOf(x.t[0]):null;
-  return `<div class="pl"><div class="plh"><span class="pnum${m?'':' e'}"${m?` style="--c:${col(m[2])}"`:''} aria-hidden="true">${i+1}</span><input id="${i?'o-pl-'+i:'o-place'}" placeholder="${i?'Next place':'Where did you go?'}" value="${esc(x.n)}" maxlength="60" autocomplete="off" aria-label="Place ${i+1}">${i?`<button class="rmx" data-act="oplrm" data-i="${i}" aria-label="Remove place ${i+1}">${ico('x')}</button>`:''}</div><div class="tg" role="group" aria-label="Tags for place ${i+1}">${OT.map(([v,l,c])=>{const on=x.t.includes(v);return `<button class="tch${on?' act':''}" style="--c:${col(c)}" data-act="optag" data-i="${i}" data-v="${v}" aria-pressed="${on}"><i></i>${l}</button>`}).join('')}</div></div>`}).join('')+(S.of.stops.length<10?`<button class="addpl" data-act="opladd">${ico('plus')}Add another place</button>`:'');
+const oPlaces=()=>{const TL=tagList();return S.of.stops.map((x,i)=>{const m=x.t.length?otOf(x.t[0]):null;
+  return `<div class="pl"><div class="plh"><span class="pnum${m?'':' e'}"${m?` style="--c:${col(m[2])}"`:''} aria-hidden="true">${i+1}</span><input id="${i?'o-pl-'+i:'o-place'}" placeholder="${i?'Next place':'Where did you go?'}" value="${esc(x.n)}" maxlength="60" autocomplete="off" aria-label="Place ${i+1}">${i?`<button class="rmx" data-act="oplrm" data-i="${i}" aria-label="Remove place ${i+1}">${ico('x')}</button>`:''}</div><div class="tg" role="group" aria-label="Tags for place ${i+1}">${TL.map(([v,l,c])=>{const on=x.t.includes(v);return `<button class="tch${on?' act':''}" style="--c:${col(c)}" data-act="optag" data-i="${i}" data-v="${esc(v)}" aria-pressed="${on}"><i></i>${esc(l)}</button>`}).join('')}${S.of.nt===i?`<span class="ntw"><input id="o-nt-${i}" maxlength="24" placeholder="New tag" autocomplete="off" enterkeyhint="done" aria-label="New tag name for place ${i+1}"><button data-act="ontadd" data-i="${i}">Add</button></span>`:`<button class="tch add" data-act="ontopen" data-i="${i}">${ico('plus')}New tag</button>`}</div></div>`}).join('')+(S.of.stops.length<10?`<button class="addpl" data-act="opladd">${ico('plus')}Add another place</button>`:'')};
+function oAddTag(i){const x=S.of&&S.of.stops[i],inp=$('#o-nt-'+i);if(!x)return;const raw=String(inp?.value||'').trim().replace(/\s+/g,' ').slice(0,24);S.of.nt=null;
+  if(raw){const b=OT.find(o=>nk(o[0])===nk(raw)||nk(o[1])===nk(raw)),c=b?null:tagList().find(o=>nk(o[0])===nk(raw)),v=b?b[0]:c?c[0]:raw;if(!x.t.includes(v))x.t.push(v)}
+  $('#o-places').innerHTML=oPlaces();$(`[data-act=ontopen][data-i="${i}"]`)?.focus()}
 function oWho(){const f=S.of,sel=new Set(f.who.map(nk)),names=friends().map(x=>x.n),seen=new Set(names.map(nk));f.who.forEach(n=>{if(!seen.has(nk(n))){names.push(n);seen.add(nk(n))}});
   return names.map(n=>{const on=sel.has(nk(n));return `<button class="pp${on?' act':''}" data-act="owho" data-v="${esc(n)}" aria-pressed="${on}">${av(n)}${esc(n)}</button>`}).join('')||'<span class="pickh">Add the people you went with below.</span>'}
 const oRate=()=>[1,2,3,4,5].map(i=>`<button class="${i<=S.of.rate?'act':''}" data-act="orate" data-n="${i}" aria-label="${i} ${i>1?'stars':'star'}" aria-pressed="${i===S.of.rate}">${ico('star')}</button>`).join('');
-function openOut(o){S.of=o?{...o,stops:stp(o).length?stp(o):[{n:'',t:[]}],who:[...(o.who||[])],t:o.t||'',note:o.note||'',rate:+o.rate||0}:{id:null,d:S.od||today(),t:'',stops:[{n:'',t:[]}],who:[],note:'',rate:0,again:false};
+function openOut(o){S.of=o?{...o,nt:null,stops:stp(o).length?stp(o):[{n:'',t:[]}],who:[...(o.who||[])],t:o.t||'',note:o.note||'',rate:+o.rate||0}:{id:null,nt:null,d:S.od||today(),t:'',stops:[{n:'',t:[]}],who:[],note:'',rate:0,again:false};
   S.sheet='out';S.arm=false;sheet();setTimeout(()=>{if(!o)$('#o-place')?.focus()},350)}
 function outSheet(el){const f=S.of;if(!f){S.sheet=null;el.innerHTML='';return}
   el.innerHTML=`<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="grab"></div>
@@ -898,12 +912,12 @@ function outSheet(el){const f=S.of;if(!f){S.sheet=null;el.innerHTML='';return}
 ${f.id?`<div class="acts"><button class="btn danger" data-act="odel">${S.arm?'Tap again to delete this outing':'Delete outing'}</button></div>`:''}</div>`}
 function oAddF(){const i=$('#o-new');if(!i||!S.of)return;const n=i.value.trim().replace(/\s+/g,' ').slice(0,30);if(!n){i.focus();return}
   const ex=friends().find(x=>nk(x.n)===nk(n));const nm=ex?ex.n:n;if(!S.of.who.some(x=>nk(x)===nk(nm)))S.of.who.push(nm);i.value='';$('#o-who').innerHTML=oWho();i.focus()}
-function saveOut(){const f=S.of;if(!f)return;if($('#o-new')?.value.trim())oAddF();
+function saveOut(){const f=S.of;if(!f)return;if($('#o-new')?.value.trim())oAddF();if(f.nt!=null)oAddTag(f.nt);
   const X=f.stops.map(x=>({n:String(x.n||'').trim().replace(/\s+/g,' ').slice(0,60),t:[...new Set(x.t)].filter(okT)})).filter(x=>x.n).slice(0,10);if(!X.length||!f.stops[0].n.trim()){$('#o-place')?.focus();return}
   const P=X.map(x=>x.n),T=[...new Set(X.flatMap(x=>x.t))];
   if(!/^\d{4}-\d{2}-\d{2}$/.test(f.d||'')){$('#o-d')?.focus();toast('Pick a date');return}
   const o={id:f.id||('o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),d:f.d,t:/^\d{2}:\d{2}$/.test(f.t||'')?f.t:'',stops:X,places:P,place:P[0],types:T,type:T[0]||'other',who:f.who.map(s=>String(s).trim()).filter(Boolean).slice(0,20),note:String(f.note||'').trim().slice(0,500),rate:Math.max(0,Math.min(5,Math.round(+f.rate||0))),again:!!f.again,at:f.at||Date.now()};
-  const isNew=!f.id;close();S.od=o.d;S.om=o.d.slice(0,7);S.osr=false;putOut(o);toast(isNew?`Added ${o.place}`:'Outing saved')}
+  delete o.nt;const isNew=!f.id;close();S.od=o.d;S.om=o.d.slice(0,7);S.osr=false;putOut(o);toast(isNew?`Added ${o.place}`:'Outing saved')}
 function putOut(o){S.outs={...S.outs,[o.id]:o};render();if(S.mode!=='live')return;const{id,...data}=o;serial('outings/'+id,()=>db.doc('outings/'+id).set(JSON.parse(JSON.stringify(data)))).catch(()=>toast('Couldn’t save that outing. Check your connection.'))}
 function delOut(id){const o=S.outs[id];if(!o)return;const n={...S.outs};delete n[id];S.outs=n;render();if(S.mode==='live')serial('outings/'+id,()=>db.doc('outings/'+id).delete()).catch(()=>toast('Couldn’t delete that outing.'));toast(`Deleted ${plc(o)[0]||'outing'}`,()=>putOut(o))}
 function oClick(a,b){
@@ -917,9 +931,11 @@ function oClick(a,b){
   else if(a==='ofr'||a==='oty'){if(a==='ofr'){S.ofr=b.dataset.v||null;if(S.ofr){S.oq='';const i=$('#o-q');if(i)i.value=''}}else S.oty=b.dataset.v||null;const r=$('#ores');if(r)r.innerHTML=oRes()}
   else if(a==='ogo'){const k=b.dataset.k;S.od=k;S.om=k.slice(0,7);S.osr=false;render();scrollTo(0,0)}
   else if(!S.of)return;
-  else if(a==='optag'){const x=S.of.stops[+b.dataset.i],v=b.dataset.v;if(!x)return;x.t.includes(v)?x.t.splice(x.t.indexOf(v),1):x.t.push(v);$('#o-places').innerHTML=oPlaces();$(`[data-act=optag][data-i="${b.dataset.i}"][data-v="${v}"]`)?.focus()}
-  else if(a==='opladd'){S.of.stops.push({n:'',t:[]});$('#o-places').innerHTML=oPlaces();$('#o-pl-'+(S.of.stops.length-1))?.focus()}
-  else if(a==='oplrm'){S.of.stops.splice(+b.dataset.i,1);$('#o-places').innerHTML=oPlaces();$('[data-act=opladd]')?.focus()}
+  else if(a==='optag'){const x=S.of.stops[+b.dataset.i],v=b.dataset.v;if(!x)return;x.t.includes(v)?x.t.splice(x.t.indexOf(v),1):x.t.push(v);$('#o-places').innerHTML=oPlaces();$(`[data-act=optag][data-i="${b.dataset.i}"][data-v="${CSS.escape(v)}"]`)?.focus()}
+  else if(a==='ontopen'){S.of.nt=+b.dataset.i;$('#o-places').innerHTML=oPlaces();$('#o-nt-'+b.dataset.i)?.focus()}
+  else if(a==='ontadd')oAddTag(+b.dataset.i)
+  else if(a==='opladd'){S.of.nt=null;S.of.stops.push({n:'',t:[]});$('#o-places').innerHTML=oPlaces();$('#o-pl-'+(S.of.stops.length-1))?.focus()}
+  else if(a==='oplrm'){S.of.nt=null;S.of.stops.splice(+b.dataset.i,1);$('#o-places').innerHTML=oPlaces();$('[data-act=opladd]')?.focus()}
   else if(a==='owho'){const v=b.dataset.v,i=S.of.who.findIndex(x=>nk(x)===nk(v));if(i>=0)S.of.who.splice(i,1);else S.of.who.push(v);$('#o-who').innerHTML=oWho()}
   else if(a==='oaddf')oAddF();
   else if(a==='orate'){const n=+b.dataset.n;S.of.rate=S.of.rate===n?0:n;$('#o-rate').innerHTML=oRate()}
@@ -1178,8 +1194,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{const t=e.target;if(!S.form||!t.id.startsWith('f-'))return;
   const m={'f-name':'name','f-goal':'goal','f-unit':'unit','f-quick':'quickTxt','f-labels':'labelsTxt','f-total':'total','f-start':'startPage','f-gg':'gymGoal','f-kb':'khatmBase'}[t.id];if(m)S.form[m]=t.value;
   const sv=$('#f-save');if(sv)sv.disabled=!S.form.name.trim()});
-document.addEventListener('keydown',e=>{if(!S.sheet)return;if(e.key==='Escape')close();
-  else if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();if(S.sheet==='gym'){const id=e.target.id;if(id==='x-new')$('[data-act=exadd]:not([data-x])')?.click();else $(`[data-act=setadd][data-i="${id.split('-').pop()}"]`)?.click()}else if(S.sheet==='log')($('[data-act=logadd]')||$('[data-act=pgset]')||$('[data-act=pslog]')).click();else if(S.sheet==='out'){if(e.target.id==='o-new')oAddF();else saveOut()}else save()}});
+document.addEventListener('keydown',e=>{if(!S.sheet)return;if(e.key==='Escape'){if(S.sheet==='out'&&S.of&&S.of.nt!=null){const i=S.of.nt;S.of.nt=null;$('#o-places').innerHTML=oPlaces();$(`[data-act=ontopen][data-i="${i}"]`)?.focus();return}close()}
+  else if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();if(S.sheet==='gym'){const id=e.target.id;if(id==='x-new')$('[data-act=exadd]:not([data-x])')?.click();else $(`[data-act=setadd][data-i="${id.split('-').pop()}"]`)?.click()}else if(S.sheet==='log')($('[data-act=logadd]')||$('[data-act=pgset]')||$('[data-act=pslog]')).click();else if(S.sheet==='out'){const id=e.target.id;if(id==='o-new')oAddF();else if(id.startsWith('o-nt-'))oAddTag(+id.slice(5));else saveOut()}else save()}});
 
 function route(){const[h,d]=location.hash.slice(1).split('/');S.tab=['today','trends','outings','habits'].includes(h)?h:'today';S.detail=S.tab==='trends'&&d?decodeURIComponent(d):null;render();scrollTo(0,0)}
 addEventListener('hashchange',route);
