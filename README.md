@@ -73,8 +73,9 @@ once on the device's data, and Import runs it on older backup files.
 The folder is a git repository (`git log`). Before every commit, the tests and type check run.
 
 - Tag `v2-modules`: the version published to Claude as `1797257279-007e`.
+- Tag `v3-offline`: the version published to Claude as `1797263510-2305` (storage layer, device backups, offline files).
 - `other/versions/`: single-file copies from before git (`index-before-modules.html` is the last one).
-- Published artifact versions `1797257279-007e` (current), `1797257060-8a2f`, `1797235251-0e49` (single file).
+- Published artifact versions `1797263510-2305` (current), `1797257279-007e`, `1797257060-8a2f`, `1797235251-0e49` (single file).
 
 ## Next
 
