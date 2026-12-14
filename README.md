@@ -80,6 +80,7 @@ The folder is a git repository (`git log`). Before every commit, the tests and t
 
 ## Hosting (offline app)
 
+Live at https://bophonemyatko.github.io/daily-habits/ (code: github.com/bophonemyatko/daily-habits).
 GitHub Pages serves `main` from the root folder (`.nojekyll` turns off Jekyll). Every push updates the
 site; run `npm run precache` before committing app changes so phones pick up the new version.
 Each device keeps its own data: move it with Export and Import in Habits › This device.
