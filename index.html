@@ -255,7 +255,7 @@ h3{font-size:19px}
 .wd.sel.now b{background:var(--red);color:#1f1b17}
 .list{gap:0;margin:0 -16px;border-top:1px solid #2c2621}
 .hb,.hb.done{--on:var(--ink);--onk:#1f1b17;--off:rgba(255,240,220,.12);--sub:rgba(239,231,218,.78);background:color-mix(in srgb,var(--c) 24%,var(--bg));color:var(--ink);border-radius:0;box-shadow:none;border-bottom:1px solid #2c2621;padding:18px 20px;isolation:isolate}
-.hb::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--f,0%);background:var(--c);z-index:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.hb::before{content:"";position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--f,0%)) 0 0);background:var(--c);z-index:0;transition:clip-path .7s cubic-bezier(.2,.8,.2,1)}
 .hb.done::after{display:none}
 .hb>*{position:relative;z-index:1}
 .tile,.hb.done .tile{background:rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,240,220,.14);color:var(--ink)}
@@ -553,6 +553,8 @@ const hhmm=min=>{const m=((Math.round(min)%1440)+1440)%1440;return pad(Math.floo
 const setsOK=h=>h.type==='count'&&!(h.labels||[]).length&&!seg(h)&&(h.sets??h.id==='pushups');
 const psets=(h,k)=>{const a=day(k).s[h.id];return Array.isArray(a)?a.map(Number).filter(x=>x>0):[]};
 const lastSet=(h,k)=>{const a=psets(h,k);if(a.length)return a[a.length-1];const ks=allKeys();for(let i=ks.length-1;i>=0;i--){if(ks[i]>=k)continue;const b=psets(h,ks[i]);if(b.length)return b[0]}return 0};
+const deq=(a,b)=>{if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;const ka=Object.keys(a);return ka.length===Object.keys(b).length&&ka.every(x=>deq(a[x],b[x]))};
+const sameDays=(a,b)=>{const ka=Object.keys(a);return ka.length===Object.keys(b).length&&ka.every(k=>b[k]&&F.every(f=>deq(a[k][f]||{},b[k][f]||{})))};
 const day=k=>{const d=S.days[k]||{},p=S.pend[k]||{},o={};F.forEach(f=>o[f]={...(d[f]||{}),...(p[f]||{})});return o};
 const val=(h,k)=>h.type==='sleep'?Math.round(slpH(h,k)*100)/100:isGym(h,k)?nSets(wo(h,k)):h.type==='page'&&pgOn(h,k)?readOn(h,k):rawV(h,k);
 let PC=null;
@@ -587,14 +589,14 @@ function rings(items,size,w,gap,kp,track=.22){
     o+=`<circle cx="${c}" cy="${c}" r="${r}" fill="none" style="stroke:${it.c};stroke-opacity:${track}" stroke-width="${w}"/>`;
     defs+=`<mask id="${g}m" maskUnits="userSpaceOnUse" x="0" y="0" width="${size}" height="${size}"><circle class="arc" data-k="${esc(kp+it.id)}" data-f="${f}" data-c="${C}" cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#fff" style="${f>0?'':'opacity:0'}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,f))}" transform="rotate(-90 ${c} ${c})"/></mask>`;
     if(f<=0)return;
-    const base=hexRGB(it.x),c0=base?rgbMix(base,[0,0,0],.18):`color-mix(in srgb,${it.c} 82%,#000)`,c1=base?rgbMix(base,[255,255,255],.34):`color-mix(in srgb,${it.c} 66%,#fff)`,
-      mix=t=>base?rgbMix(rgbMix(base,[0,0,0],.18).match(/\d+/g).map(Number),rgbMix(base,[255,255,255],.34).match(/\d+/g).map(Number),t):`color-mix(in srgb,${c1} ${Math.round(t*100)}%,${c0})`;
-    const th=2*Math.PI*Math.min(f,2),a0=f>=1?th-2*Math.PI:0,span=th-a0,n=Math.max(6,Math.ceil(span/(2*Math.PI)*(r>40?120:r>16?72:36))),da=span/n,ov=Math.min(da*.8,.03);
+    const base=hexRGB(it.x),d0=base&&base.map(x=>x*.82),d1=base&&base.map(x=>x+(255-x)*.34),c0=base?rgbMix(d0,d0,0):`color-mix(in srgb,${it.c} 82%,#000)`,c1=base?rgbMix(d1,d1,0):`color-mix(in srgb,${it.c} 66%,#fff)`,
+      mix=t=>base?rgbMix(d0,d1,t):`color-mix(in srgb,${c1} ${Math.round(t*100)}%,${c0})`;
+    const th=2*Math.PI*Math.min(f,2),a0=f>=1?th-2*Math.PI:0,span=th-a0,n=Math.max(4,Math.ceil(span/(2*Math.PI)*(r>40?48:r>16?24:12))),da=span/n,ov=Math.min(da*.5,.02);
     let seg='';for(let j=0;j<n;j++){const a=a0+j*da,b=Math.min(th,a+da+ov),p=P(a),q=P(b);seg+=`<path d="M${F2(p[0])} ${F2(p[1])}A${r} ${r} 0 0 1 ${F2(q[0])} ${F2(q[1])}" style="stroke:${mix((j+.5)/n)}"/>`}
     const sp=P(a0),tp=P(th);let sh='';
-    if(f>=1){const deg=(th*180/Math.PI)%360,R1=r+w/2,R0=r-w/2;
-      defs+=`<clipPath id="${g}r"><path clip-rule="evenodd" d="M${F2(c-R1)} ${c}a${F2(R1)} ${F2(R1)} 0 1 0 ${F2(2*R1)} 0a${F2(R1)} ${F2(R1)} 0 1 0 ${F2(-2*R1)} 0ZM${F2(c-R0)} ${c}a${F2(R0)} ${F2(R0)} 0 1 0 ${F2(2*R0)} 0a${F2(R0)} ${F2(R0)} 0 1 0 ${F2(-2*R0)} 0Z"/></clipPath><clipPath id="${g}h"><rect x="${c}" y="0" width="${c}" height="${c}" transform="rotate(${F2(deg)} ${c} ${c})"/></clipPath><filter id="${g}f" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="${F2(Math.max(.6,w*.26))}"/></filter>`;
-      sh=`<g clip-path="url(#${g}r)"><g clip-path="url(#${g}h)"><circle cx="${F2(tp[0])}" cy="${F2(tp[1])}" r="${F2(w/2)}" fill="#000" fill-opacity=".6" filter="url(#${g}f)"/></g></g>`}
+    if(f>=1&&w>=6){const deg=(th*180/Math.PI)%360,R1=r+w/2,R0=r-w/2;
+      defs+=`<clipPath id="${g}r"><path clip-rule="evenodd" d="M${F2(c-R1)} ${c}a${F2(R1)} ${F2(R1)} 0 1 0 ${F2(2*R1)} 0a${F2(R1)} ${F2(R1)} 0 1 0 ${F2(-2*R1)} 0ZM${F2(c-R0)} ${c}a${F2(R0)} ${F2(R0)} 0 1 0 ${F2(2*R0)} 0a${F2(R0)} ${F2(R0)} 0 1 0 ${F2(-2*R0)} 0Z"/></clipPath><clipPath id="${g}h"><rect x="${c}" y="0" width="${c}" height="${c}" transform="rotate(${F2(deg)} ${c} ${c})"/></clipPath><radialGradient id="${g}f"><stop offset=".35" stop-opacity=".55"/><stop offset="1" stop-opacity="0"/></radialGradient>`;
+      sh=`<g clip-path="url(#${g}r)"><g clip-path="url(#${g}h)"><circle cx="${F2(tp[0])}" cy="${F2(tp[1])}" r="${F2(w*.85)}" fill="url(#${g}f)"/></g></g>`}
     o+=`<g mask="url(#${g}m)"><g fill="none" stroke-width="${w}">${seg}</g>${f<1?`<circle cx="${F2(sp[0])}" cy="${F2(sp[1])}" r="${F2(w/2)}" style="fill:${c0}"/>`:''}${sh}<circle cx="${F2(tp[0])}" cy="${F2(tp[1])}" r="${F2(w/2)}" style="fill:${c1}"/></g>`});
   return `<svg class="rg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true"><defs>${defs}</defs>${o}</svg>`;
 }
@@ -1258,7 +1260,7 @@ async function boot(){
   const fail=e=>{console.error(e);clearTimeout(timer);S.err=(e&&(e.code||e.message))||true;if(S.mode==='loading')S.mode='live';render()};
   db.collection('habits').onSnapshot(s=>{S.habits=Object.fromEntries(s.docs.map(x=>[x.id,{...x.data(),id:x.id}]));S.mode='live';if(!s.metadata.fromCache){clearTimeout(timer);S.slow=false}render();autoBk()},fail);
   db.collection('outings').onSnapshot(s=>{S.outs=Object.fromEntries(s.docs.map(x=>[x.id,{...x.data(),id:x.id}]));if(!s.metadata.fromCache)S.outsLoaded=true;S.outsErr=false;if(S.tab==='outings'){if(S.osr){const r=$('#ores');if(r)r.innerHTML=oRes()}else render()}autoBk()},e=>{console.error(e);S.outsErr=true;if(S.tab==='outings'&&!S.osr)render()});
-  db.collection('days').orderBy('d','desc').limit(500).onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]=x.data()});S.days={...S.older,...o};S.daysLoaded=s.docs.length<500||S.olderDone;if(S.mode==='live')render();if(s.docs.length>=500&&!S.olderBusy&&!S.olderDone)loadOlder(s.docs[s.docs.length-1].id);else autoBk()},fail);
+  db.collection('days').orderBy('d','desc').limit(500).onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]=x.data()});const was=S.days,wl=S.daysLoaded;S.days={...S.older,...o};S.daysLoaded=s.docs.length<500||S.olderDone;if(S.mode==='live'&&(wl!==S.daysLoaded||!sameDays(was,S.days)))render();if(s.docs.length>=500&&!S.olderBusy&&!S.olderDone)loadOlder(s.docs[s.docs.length-1].id);else autoBk()},fail);
 }
 boot();
 }
