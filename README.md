@@ -74,10 +74,16 @@ The folder is a git repository (`git log`). Before every commit, the tests and t
 
 - Tag `v2-modules`: the version published to Claude as `1797257279-007e`.
 - Tag `v3-offline`: the version published to Claude as `1797263510-2305` (storage layer, device backups, offline files).
-- `other/versions/`: single-file copies from before git (`index-before-modules.html` is the last one).
+- The first 22 commits are the old copies (`Copy saved before: …`); the files also stay in `other/versions/`.
+- Tag `before-history-import`: the history as it was before those copies were added.
 - Published artifact versions `1797263510-2305` (current), `1797257279-007e`, `1797257060-8a2f`, `1797235251-0e49` (single file).
 
-## Next
+## Hosting (offline app)
 
-See `other/docs/PLAN-GIT-AND-OFFLINE.md`: what is done, and the steps that need your decision
-(GitHub, hosting the offline app, and sync between devices).
+GitHub Pages serves `main` from the root folder (`.nojekyll` turns off Jekyll). Every push updates the
+site; run `npm run precache` before committing app changes so phones pick up the new version.
+Each device keeps its own data: move it with Export and Import in Habits › This device.
+
+## Plan
+
+`other/docs/PLAN-GIT-AND-OFFLINE.md`: every step and its status.
