@@ -257,7 +257,7 @@ h3{font-size:19px}
 .wd.sel.now b{background:var(--red);color:#1f1b17}
 .list{gap:0;margin:0 -16px;border-top:1px solid #2c2621}
 .hb,.hb.done{--on:var(--ink);--onk:#1f1b17;--off:rgba(255,240,220,.12);--sub:rgba(239,231,218,.78);background:color-mix(in srgb,var(--c) 24%,var(--bg));color:var(--ink);border-radius:0;box-shadow:none;border-bottom:1px solid #2c2621;padding:18px 20px;isolation:isolate}
-.hb::before{content:"";position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--f,0%)) 0 0);background:var(--c);z-index:0;transition:clip-path .7s cubic-bezier(.2,.8,.2,1)}
+.hb::before{content:"";position:absolute;inset:0;background:var(--c);z-index:0;transform-origin:0 50%;transform:scaleX(var(--fs,0));transition:transform .7s cubic-bezier(.2,.8,.2,1)}
 .hb.done::after{display:none}
 .hb>*{position:relative;z-index:1}
 .tile,.hb.done .tile{background:rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,240,220,.14);color:var(--ink)}
@@ -574,6 +574,7 @@ const setsOK=h=>h.type==='count'&&!(h.labels||[]).length&&!seg(h)&&(h.sets??h.id
 const psets=(h,k)=>{const a=day(k).s[h.id];return Array.isArray(a)?a.map(Number).filter(x=>x>0):[]};
 const lastSet=(h,k)=>{const a=psets(h,k);if(a.length)return a[a.length-1];const ks=allKeys();for(let i=ks.length-1;i>=0;i--){if(ks[i]>=k)continue;const b=psets(h,ks[i]);if(b.length)return b[0]}return 0};
 const deq=(a,b)=>{if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;const ka=Object.keys(a);return ka.length===Object.keys(b).length&&ka.every(x=>deq(a[x],b[x]))};
+const shown=D=>{const o={...D};for(const k in S.pend){const d=D[k]||{},p=S.pend[k],x={d:k};F.forEach(f=>x[f]={...(d[f]||{}),...(p[f]||{})});o[k]=x}return o};
 const sameDays=(a,b)=>{const ka=Object.keys(a);return ka.length===Object.keys(b).length&&ka.every(k=>b[k]&&F.every(f=>deq(a[k][f]||{},b[k][f]||{})))};
 const day=k=>{const d=S.days[k]||{},p=S.pend[k]||{},o={};F.forEach(f=>o[f]={...(d[f]||{}),...(p[f]||{})});return o};
 const val=(h,k)=>h.type==='sleep'?Math.round(slpH(h,k)*100)/100:isGym(h,k)?nSets(wo(h,k)):h.type==='page'&&pgOn(h,k)?readOn(h,k):rawV(h,k);
@@ -622,7 +623,7 @@ function rings(items,size,w,gap,kp,track=.22){
 }
 const items=(hs,k)=>hs.map(h=>({f:frx(h,k),c:col(h.color),x:(PAL[h.color]||PAL.blue)[1],id:h.id}));
 const mini=(hs,k,size,kp)=>{const n=Math.max(1,Math.min(6,hs.length)),w=Math.max(2,Math.min(5,Math.floor((size/2-3)/n)-1));return rings(items(hs.slice(0,6),k),size,w,1,kp)};
-function anim(){document.querySelectorAll('.hb[data-id]').forEach(b=>{const k='b'+S.sel+b.dataset.id,f=b.style.getPropertyValue('--f'),from=prevF[k];prevF[k]=f;if(RM||from==null||from===f)return;b.style.setProperty('--f',from);b.getBoundingClientRect();requestAnimationFrame(()=>b.style.setProperty('--f',f))});document.querySelectorAll('.arc').forEach(a=>{const k=a.dataset.k,f=Math.min(1,+a.dataset.f),C=+a.dataset.c,from=Math.min(1,prevF[k]??0);prevF[k]=f;if(RM||from===f)return;a.style.transition='none';a.style.strokeDashoffset=C*(1-from);if(f>0)a.style.opacity=1;a.getBoundingClientRect();a.style.transition='';a.style.strokeDashoffset=C*(1-f)})}
+function anim(){document.querySelectorAll('.hb[data-id]').forEach(b=>{const k='b'+S.sel+b.dataset.id,f=b.style.getPropertyValue('--fs'),from=prevF[k];prevF[k]=f;if(RM||from==null||from===f)return;b.style.setProperty('--fs',from);b.getBoundingClientRect();requestAnimationFrame(()=>b.style.setProperty('--fs',f))});document.querySelectorAll('.arc').forEach(a=>{const k=a.dataset.k,f=Math.min(1,+a.dataset.f),C=+a.dataset.c,from=Math.min(1,prevF[k]??0);prevF[k]=f;if(RM||from===f)return;a.style.transition='none';a.style.strokeDashoffset=C*(1-from);if(f>0)a.style.opacity=1;a.getBoundingClientRect();a.style.transition='';a.style.strokeDashoffset=C*(1-f)})}
 function burst(el,n=16){if(RM||!el)return;const r=el.getBoundingClientRect(),c=getComputedStyle(el).getPropertyValue('--c').trim()||'#0a84ff';
   for(let i=0;i<n;i++){const s=document.createElement('i'),a=Math.random()*Math.PI*2,d=50+Math.random()*90;s.className='cf';
     s.style.cssText=`left:${r.left+r.width/2-4}px;top:${r.top+r.height/2-4}px;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d-30}px;--r:${Math.round(Math.random()*540-270)}deg;background:color-mix(in srgb,${c} ${Math.round(50+Math.random()*50)}%,#fff);${i%3?'':'border-radius:50%;'}`;
@@ -661,7 +662,7 @@ function card(h,k){
   else{const q=(h.quick||[]).length?h.quick:[1];ctl=num;
     ex=`<div class="meter"><i style="width:${Math.min(100,n/g*100)}%"></i></div><div class="quick">${q.map(x=>`<button class="qb" data-act="add" data-h="${id}" data-n="${+x}">+${fmt(+x)}</button>`).join('')}<button class="qb ghost" data-act="log" data-h="${id}">Custom</button>${n>0?`<button class="qb ghost" data-act="add" data-h="${id}" data-n="${-q[0]}" aria-label="Remove ${fmt(+q[0])}">&minus;${fmt(+q[0])}</button>`:''}${sw}</div>`}
   const ov=0;
-  return `<article class="hb ${d?'done':''} ${tap?'tap':''} ${ov?'over':''} ${G?'gymd':''} ${S.pop===h.id+k?'pop':''}" data-id="${id}" ${tap?`data-act="add" data-h="${id}" data-n="1" role="button" tabindex="0" aria-label="${nm}: ${fmt(n)} of ${fmt(g)}. Tap to add one ${esc(unitFor(h.unit,1))}"`:''} style="--c:${col(h.color)};--f:${Math.round(Math.min(1,n/g)*100)}%;--o:${ov}%"><div class="hb-top"><span class="tile">${ico(G?'dumbbell':h.icon)}</span><div class="hb-t"><h3><span style="overflow:hidden;text-overflow:ellipsis">${nm}</span>${d?ico('seal'):''}</h3><p>${esc(progress(h,k))}</p></div>${ctl}</div>${ex}</article>`;
+  return `<article class="hb ${d?'done':''} ${tap?'tap':''} ${ov?'over':''} ${G?'gymd':''} ${S.pop===h.id+k?'pop':''}" data-id="${id}" ${tap?`data-act="add" data-h="${id}" data-n="1" role="button" tabindex="0" aria-label="${nm}: ${fmt(n)} of ${fmt(g)}. Tap to add one ${esc(unitFor(h.unit,1))}"`:''} style="--c:${col(h.color)};--f:${Math.round(Math.min(1,n/g)*100)}%;--fs:${Math.round(Math.min(1,n/g)*1000)/1000};--o:${ov}%"><div class="hb-top"><span class="tile">${ico(G?'dumbbell':h.icon)}</span><div class="hb-t"><h3><span style="overflow:hidden;text-overflow:ellipsis">${nm}</span>${d?ico('seal'):''}</h3><p>${esc(progress(h,k))}</p></div>${ctl}</div>${ex}</article>`;
 }
 
 function banner(){
@@ -1300,7 +1301,7 @@ async function boot(){
   const fail=e=>{console.error(e);clearTimeout(timer);S.err=(e&&(e.code||e.message))||true;if(S.mode==='loading')S.mode='live';render()};
   db.collection('habits').onSnapshot(s=>{S.habits=Object.fromEntries(s.docs.map(x=>[x.id,{...x.data(),id:x.id}]));S.mode='live';if(!s.metadata.fromCache){clearTimeout(timer);S.slow=false}render();autoBk()},fail);
   if(S.tab==='outings')subOuts();
-  db.collection('days').orderBy('d','desc').limit(500).onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]=x.data()});const was=S.days,wl=S.daysLoaded;S.days={...S.older,...o};S.daysLoaded=s.docs.length<500||S.olderDone;if(S.mode==='live'&&(wl!==S.daysLoaded||!sameDays(was,S.days)))render();if(s.docs.length>=500&&!S.olderBusy&&!S.olderDone)loadOlder(s.docs[s.docs.length-1].id);else autoBk()},fail);
+  db.collection('days').orderBy('d','desc').limit(500).onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]=x.data()});const was=shown(S.days),wl=S.daysLoaded;S.days={...S.older,...o};S.daysLoaded=s.docs.length<500||S.olderDone;if(S.mode==='live'&&(wl!==S.daysLoaded||!sameDays(was,shown(S.days))))render();if(s.docs.length>=500&&!S.olderBusy&&!S.olderDone)loadOlder(s.docs[s.docs.length-1].id);else autoBk()},fail);
 }
 boot();
 }
