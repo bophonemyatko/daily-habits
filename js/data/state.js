@@ -7,7 +7,8 @@ import { todayKey } from '../domain/dates.js';
    olderDays, olderDaysLoaded, loadingOlder, outingsLoaded, outingsError, sparkPoints, setsChartMode,
    sleepRangeDays, exerciseChartMode, logHabitId (habit whose sheet is open), deleteArmed (second tap deletes),
    undoAction, backupStatus, backupBusy, backupError, lastBackupAt,
-   backupDirDraft (text in the Change folder field while it is open). */
+   backupDirDraft (text in the Change folder field while it is open), inClaude (running inside Claude),
+   storageError (why this device couldn't save, outside Claude), importPreview (backup file waiting to be imported). */
 export const state = {
   habits: {},
   days: {},

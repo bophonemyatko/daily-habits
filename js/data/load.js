@@ -1,8 +1,10 @@
-/* Loading from the Claude database and starting the app. */
+/* Starting the app: pick where data lives (Claude database or this device), then load it. */
 import { render } from '../app/render.js';
 import { route } from '../app/router.js';
 import { initDesktop, scheduleBackup } from './backup.js';
-import { db, setDb } from './db.js';
+import { keepDataOnDevice, registerOfflineCache } from '../app/offline.js';
+import { setStore, store } from './store.js';
+import { claudeStore } from './stores/claude.js';
 import { sameDayData, state, withPending } from './state.js';
 import { outingSearchResults } from '../features/outings.js';
 import { $, patch } from '../ui/dom.js';
@@ -14,12 +16,12 @@ async function loadOlderDays(from) {
   try {
     let cursor = from;
     for (let i = 0; i < 40; i++) {
-      const snapshot = await db.collection('days').where('d', '<', cursor).orderBy('d', 'desc').limit(500).get();
-      snapshot.docs.forEach(doc => {
-        state.olderDays[doc.id] = doc.data();
+      const docs = await store.daysBefore(cursor, 500);
+      docs.forEach(doc => {
+        state.olderDays[doc.id] = doc.data;
       });
-      if (snapshot.docs.length < 500) break;
-      cursor = snapshot.docs[snapshot.docs.length - 1].id;
+      if (docs.length < 500) break;
+      cursor = docs[docs.length - 1].id;
     }
     state.olderDaysLoaded = true;
     state.days = { ...state.olderDays, ...state.days };
@@ -35,11 +37,11 @@ async function loadOlderDays(from) {
 }
 let outingsSubscribed = false;
 export function subscribeOutings() {
-  if (outingsSubscribed || !db) return;
+  if (outingsSubscribed || !store) return;
   outingsSubscribed = true;
-  db.collection('outings').onSnapshot(snapshot => {
-    state.outings = Object.fromEntries(snapshot.docs.map(doc => [doc.id, { ...doc.data(), id: doc.id }]));
-    if (!snapshot.metadata.fromCache) state.outingsLoaded = true;
+  store.watchOutings((docs, fromCache) => {
+    state.outings = Object.fromEntries(docs.map(doc => [doc.id, { ...doc.data, id: doc.id }]));
+    if (!fromCache) state.outingsLoaded = true;
     state.outingsError = false;
     if (state.tab === 'outings') {
       if (state.outingSearchOpen) {
@@ -54,20 +56,46 @@ export function subscribeOutings() {
     if (state.tab === 'outings' && !state.outingSearchOpen) render();
   });
 }
+const startDemo = () => import('../dev/demo.js').then(module => module.loadDemo());
+
+/* Inside Claude: the Claude database (sample data when signed out).
+   Anywhere else (the offline app): this device's IndexedDB, or sample data with ?demo in the address. */
+async function chooseStore() {
+  state.inClaude = !!(window.claude && window.claude.use);
+  if (state.inClaude) {
+    let claudeDb = null;
+    try {
+      claudeDb = await window.claude.use('db');
+    } catch (error) {
+      claudeDb = null;
+    }
+    if (!claudeDb) return false;
+    setStore(claudeStore(claudeDb));
+    initDesktop();
+    return true;
+  }
+  registerOfflineCache();
+  if (new URLSearchParams(location.search).has('demo')) return false;
+  try {
+    const [{ openLocalStore }, { idbBackend }] = await Promise.all([import('./stores/local.js'), import('./stores/idb.js')]);
+    setStore(await openLocalStore(await idbBackend()));
+  } catch (error) {
+    console.error(error);
+    state.storageError = String(error && error.message || error).slice(0, 160);
+    return false;
+  }
+  keepDataOnDevice();
+  import('../features/device-data.js').then(module => module.loadDeviceDataInfo().then(render));
+  // Outings load at start here (not only on the Outings tab) so an export always includes them.
+  subscribeOutings();
+  return true;
+}
 export async function boot() {
   route();
-  let claudeDb = null;
-  try {
-    claudeDb = window.claude && window.claude.use ? await window.claude.use('db') : null;
-  } catch (error) {
-    claudeDb = null;
-  }
-  if (!claudeDb) {
-    import('../dev/demo.js').then(module => module.loadDemo());
+  if (!(await chooseStore())) {
+    startDemo();
     return;
   }
-  setDb(claudeDb);
-  initDesktop();
   const slowTimer = setTimeout(() => {
     state.slow = true;
     render();
@@ -79,10 +107,10 @@ export async function boot() {
     if (state.mode === 'loading') state.mode = 'live';
     render();
   };
-  db.collection('habits').onSnapshot(snapshot => {
-    state.habits = Object.fromEntries(snapshot.docs.map(doc => [doc.id, { ...doc.data(), id: doc.id }]));
+  store.watchHabits((docs, fromCache) => {
+    state.habits = Object.fromEntries(docs.map(doc => [doc.id, { ...doc.data, id: doc.id }]));
     state.mode = 'live';
-    if (!snapshot.metadata.fromCache) {
+    if (!fromCache) {
       clearTimeout(slowTimer);
       state.slow = false;
     }
@@ -90,16 +118,16 @@ export async function boot() {
     scheduleBackup();
   }, fail);
   if (state.tab === 'outings') subscribeOutings();
-  db.collection('days').orderBy('d', 'desc').limit(500).onSnapshot(snapshot => {
+  store.watchRecentDays(500, recent => {
     const docs = {};
-    snapshot.docs.forEach(doc => {
-      docs[doc.id] = doc.data();
+    recent.forEach(doc => {
+      docs[doc.id] = doc.data;
     });
     const before = withPending(state.days);
     const wasLoaded = state.daysLoaded;
     state.days = { ...state.olderDays, ...docs };
-    state.daysLoaded = snapshot.docs.length < 500 || state.olderDaysLoaded;
+    state.daysLoaded = recent.length < 500 || state.olderDaysLoaded;
     if (state.mode === 'live' && (wasLoaded !== state.daysLoaded || !sameDayData(before, withPending(state.days)))) render();
-    if (snapshot.docs.length >= 500 && !state.loadingOlder && !state.olderDaysLoaded) loadOlderDays(snapshot.docs[snapshot.docs.length - 1].id); else scheduleBackup();
+    if (recent.length >= 500 && !state.loadingOlder && !state.olderDaysLoaded) loadOlderDays(recent[recent.length - 1].id); else scheduleBackup();
   }, fail);
 }

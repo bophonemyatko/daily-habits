@@ -4,7 +4,10 @@
   "description": "Daily Habits tracker. No dependencies: the browser loads js/ directly.",
   "type": "module",
   "scripts": {
+    "start": "node tools/serve.js",
     "test": "node --test tests/",
-    "typecheck": "node tests/typecheck.js"
+    "typecheck": "node tests/typecheck.js",
+    "precache": "node tools/precache.js",
+    "icons": "node tools/make-icons.js"
   }
 }

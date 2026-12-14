@@ -4,6 +4,7 @@ import { statusBanner } from '../app/banner.js';
 import { render } from '../app/render.js';
 import { backup, backupCard, backupDir, changeBackupDir, DEFAULT_BACKUP_DIR, desktop } from '../data/backup.js';
 import { deleteHabit, moveHabit, putHabit } from '../data/save.js';
+import { store } from '../data/store.js';
 import { activeHabits, state } from '../data/state.js';
 import { todayKey } from '../domain/dates.js';
 import { canSwapForGym, goalFor } from '../domain/habits.js';
@@ -12,6 +13,7 @@ import { PALETTE, paletteColor } from '../ui/colors.js';
 import { $, escapeHtml } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { toast } from '../ui/toast.js';
+import { deviceDataCard } from './device-data.js';
 import { closeSheet, renderSheet } from './sheets.js';
 
 export function viewHabits() {
@@ -22,7 +24,7 @@ export function viewHabits() {
   return `<div class="narrow"><div class="top"><div><div class="date">${habits.length} active</div><h1>Habits</h1></div><button class="glassbtn" data-act="new" aria-label="New habit">${icon('plus')}</button></div>${statusBanner()}
 ${habits.length ? `<div class="group">${habits.map((habit, i) => row(habit, i, habits.length)).join('')}</div>` : '<div class="card empty"><p>No habits yet.</p><button class="btn primary inline" data-act="new">New habit</button></div>'}
 ${archived.length ? `<p class="ghead">Archived</p><div class="group">${archived.map(habit => row(habit, 0, 0)).join('')}</div>` : ''}
-${backupCard()}<p class="foot">Tap a habit to edit it. Your log syncs to every device where you open this page.</p></div>`;
+${backupCard()}${deviceDataCard()}<p class="foot">Tap a habit to edit it. ${store?.kind === 'local' ? 'Everything is saved on this device and works offline.' : 'Your log syncs to every device where you open this page.'}</p></div>`;
 }
 export function openHabitEditor(habit) {
   const usedColors = activeHabits().map(item => item.color);

@@ -1,6 +1,7 @@
 /* Mac app: backups to a folder on this Mac (Habit Track/backups unless changed), install prompt and dock icon. */
 import { render } from '../app/render.js';
-import { db } from './db.js';
+import { store } from './store.js';
+import { SCHEMA_VERSION } from '../domain/migrations.js';
 import { subscribeOutings } from './load.js';
 import { DAY_FIELDS, allDateKeys, dayData, state } from './state.js';
 import { addDays, formatClockTime, parseDateKey, timeAgo, todayKey } from '../domain/dates.js';
@@ -16,17 +17,17 @@ import { toast } from '../ui/toast.js';
 export let desktop = null;
 let backupTimer = null;
 export const DEFAULT_BACKUP_DIR = '~/Documents/Claude/Habit Track/backups';
-/* The folder backups go to. Changed in the Backups card; the choice is saved in the database at settings/backup. */
+/* The folder backups go to. Changed in the Backups card; the choice is saved as the 'backup' setting (settings/backup in the Claude database). */
 export let backupDir = DEFAULT_BACKUP_DIR;
-const BACKUP_SETTINGS_DOC = 'settings/backup';
+const BACKUP_SETTING = 'backup';
 
 const backupPlace = () => backupDir === DEFAULT_BACKUP_DIR ? 'your Habit Track folder' : 'your backup folder';
 
 async function loadBackupDir() {
-  if (!db) return;
+  if (!store) return;
   try {
-    const snapshot = await Promise.race([db.doc(BACKUP_SETTINGS_DOC).get(), new Promise((_, reject) => setTimeout(() => reject(new Error('Timed out reading the backup folder setting')), 8000))]);
-    const saved = snapshot.exists ? cleanBackupDir(snapshot.data().dir) : null;
+    const setting = await Promise.race([store.getSetting(BACKUP_SETTING), new Promise((_, reject) => setTimeout(() => reject(new Error('Timed out reading the backup folder setting')), 8000))]);
+    const saved = setting ? cleanBackupDir(setting.dir) : null;
     if (saved) backupDir = saved;
   } catch (error) {
     console.error(error);
@@ -49,14 +50,14 @@ export async function changeBackupDir(text) {
   backupDir = dir;
   state.backupError = null;
   try {
-    await db.doc(BACKUP_SETTINGS_DOC).set({ dir });
+    await store.setSetting(BACKUP_SETTING, { dir });
   } catch (error) {
     toast('Using that folder now, but couldn’t save the choice. It goes back to the old one next time.');
   }
   await backup(true);
   return true;
 }
-function backupData() {
+export function backupData() {
   const days = {};
   allDateKeys().forEach(dateKey => {
     const day = dayData(dateKey);
@@ -69,6 +70,7 @@ function backupData() {
   return {
     app: 'Daily Habits',
     format: 1,
+    schemaVersion: SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
     habits: Object.values(state.habits).map(habit => ({ ...habit })),
     days,

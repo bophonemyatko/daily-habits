@@ -1,6 +1,6 @@
 /* Saving: queued day updates, habits and outings, with undo. */
 import { render } from '../app/render.js';
-import { db } from './db.js';
+import { store } from './store.js';
 import { DAY_FIELDS, activeHabits, dayData, state } from './state.js';
 import { isDone, storedValue, valueFor } from '../domain/habits.js';
 import { outingPlaces } from '../domain/outings.js';
@@ -17,7 +17,7 @@ export function putOuting(outing) {
   render();
   if (state.mode !== 'live') return;
   const { id, ...data } = outing;
-  runInOrder('outings/' + id, () => db.doc('outings/' + id).set(JSON.parse(JSON.stringify(data)))).catch(() => toast('Couldn’t save that outing. Check your connection.'));
+  runInOrder('outings/' + id, () => store.put('outings', id, JSON.parse(JSON.stringify(data)))).catch(() => toast('Couldn’t save that outing. Check your connection.'));
 }
 export function deleteOuting(id) {
   const outing = state.outings[id];
@@ -26,7 +26,7 @@ export function deleteOuting(id) {
   delete remaining[id];
   state.outings = remaining;
   render();
-  if (state.mode === 'live') runInOrder('outings/' + id, () => db.doc('outings/' + id).delete()).catch(() => toast('Couldn’t delete that outing.'));
+  if (state.mode === 'live') runInOrder('outings/' + id, () => store.remove('outings', id)).catch(() => toast('Couldn’t delete that outing.'));
   toast(`Deleted ${outingPlaces(outing)[0] || 'outing'}`, () => putOuting(outing));
 }
 function runInOrder(path, task) {
@@ -38,18 +38,12 @@ function flushDay(dateKey) {
     if (!pendingDay) return;
     const snapshot = {};
     DAY_FIELDS.forEach(field => snapshot[field] = { ...(pendingDay[field] || {}) });
-    const ref = db.doc('days/' + dateKey);
-    try {
-      await ref.update(snapshot);
-    }
-    catch (error) {
-      if (error && error.code === 'invalid_argument') {
-        const base = state.days[dateKey] || {};
-        const full = { d: dateKey };
-        DAY_FIELDS.forEach(field => full[field] = { ...(base[field] || {}), ...snapshot[field] });
-        await ref.set(full);
-      } else throw error;
-    }
+    await store.mergeDay(dateKey, snapshot, () => {
+      const base = state.days[dateKey] || {};
+      const full = { d: dateKey };
+      DAY_FIELDS.forEach(field => full[field] = { ...(base[field] || {}), ...snapshot[field] });
+      return full;
+    });
     const base = state.days[dateKey] || {};
     const merged = { ...base, d: dateKey };
     DAY_FIELDS.forEach(field => merged[field] = { ...(base[field] || {}), ...snapshot[field] });
@@ -126,13 +120,13 @@ export function putHabit(habit) {
   render();
   if (state.mode !== 'live') return;
   const { id, ...data } = habit;
-  runInOrder('habits/' + id, () => db.doc('habits/' + id).set(JSON.parse(JSON.stringify(data)))).catch(() => toast('Couldn’t save that change.'));
+  runInOrder('habits/' + id, () => store.put('habits', id, JSON.parse(JSON.stringify(data)))).catch(() => toast('Couldn’t save that change.'));
 }
 export function deleteHabit(id) {
   delete state.habits[id];
   render();
   if (state.mode !== 'live') return;
-  runInOrder('habits/' + id, () => db.doc('habits/' + id).delete()).catch(() => toast('Couldn’t delete that habit.'));
+  runInOrder('habits/' + id, () => store.remove('habits', id)).catch(() => toast('Couldn’t delete that habit.'));
 }
 export function moveHabit(id, direction) {
   const habits = activeHabits();

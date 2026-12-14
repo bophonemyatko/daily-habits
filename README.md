@@ -1,27 +1,45 @@
 # Daily Habits
 
-A personal habit and outings tracker, published as a Claude artifact. No build step and nothing to install: the browser loads `index.html`, which loads `css/` and `js/` directly.
+A personal habit and outings tracker. One set of files runs in two places:
+
+- **Inside Claude** (the published artifact): data lives in the Claude database and syncs between devices.
+- **Anywhere else** (the offline app): data lives on the device in IndexedDB, and a service worker caches
+  every file, so it opens with no internet. Add it to the iPhone Home Screen from Safari.
+
+No build step and nothing to install: the browser loads `index.html`, which loads `css/` and `js/` directly.
 
 ## Where things are
 
 ```
-index.html          Page shell: tab bar, sheet and toast containers. Loads the CSS files and js/main.js.
-css/                One file per area, loaded in this order:
+index.html            Page shell: tab bar, sheet and toast containers. Loads the CSS files and js/main.js.
+manifest.webmanifest  Offline app: name, colours and icons for Add to Home Screen.
+service-worker.js     Offline app: caches every file. Its file list is written by tools/precache.js.
+icons/                App icons (drawn by tools/make-icons.js).
+css/                  One file per area, loaded in this order:
   tokens, base, today, trends, forms, shell, theme-night-paper, today-extras, gym-sleep, layout, outings, motion
 js/
-  main.js           Starts the app.
-  domain/           The rules. Plain functions, no screen code: dates, numbers, habits, quran (pages and
-                    finishing the book), sleep, streaks, gym, outings. types.js describes every saved shape.
-  data/             App state, saving (with undo), loading from the Claude database, Mac app backups.
-  features/         One file per tab (today, trends, habits, outings) plus the bottom sheets.
-                    Each file also registers the tap actions for its own buttons.
-  ui/               Shared drawing: rings, charts, icons, colours, toast, and dom.js with patch().
-  app/              Wiring: render, router (tabs, midnight), events (taps and keys), actions (the tap registry).
-  dev/demo.js       Sample data, loaded only when the page isn't signed in to Claude.
-tests/              Rule tests (Node's built-in runner) and the type check.
-other/              Not used by the app: docs (architecture review, git and offline plan), mockups,
-                    and versions/ (older copies kept as restore points).
-backups/            Where the Mac app writes backups unless you pick another folder (Habits › Backups › Change folder). Your data: never published.
+  main.js             Starts the app.
+  domain/             The rules. Plain functions, no screen code: dates, numbers, habits, quran, sleep, streaks,
+                      gym, outings, backup-folder, backup-file (reading backups), migrations (data versions).
+                      types.js describes every saved shape.
+  data/               App state, saving (with undo), loading, Mac app backups.
+    store.js          The storage interface. The app only talks to `store`.
+    stores/claude.js  …kept in the Claude database (inside Claude).
+    stores/local.js   …kept on this device (offline app), on stores/idb.js (IndexedDB).
+  features/           One file per tab (today, trends, habits, outings), the bottom sheets, and
+                      device-data.js (Export / Import backup, offline app only).
+                      Each file also registers the tap actions for its own buttons.
+  ui/                 Shared drawing: rings, charts, icons, colours, toast, and dom.js with patch().
+  app/                Wiring: render, router (tabs, midnight), events, actions (the tap registry),
+                      offline.js (service worker and keeping data on the device).
+  dev/demo.js         Sample data: inside Claude when signed out, or with ?demo in the address.
+tests/                Tests (Node's built-in runner) and the type check.
+tools/                serve.js (try the offline app on this Mac), precache.js, make-icons.js,
+                      hooks/pre-commit (runs the tests before every commit).
+backups/              Where the Mac app writes backups unless you pick another folder
+                      (Habits › Backups › Change folder). Your data: never committed or published.
+other/                Not used by the app: docs (architecture review, git and offline plan), mockups,
+                      and versions/ (older copies from before git).
 ```
 
 **The rule between folders:** `domain/` imports nothing from the screen. `features/` and `ui/` can use `domain/` and `data/`.
@@ -30,24 +48,35 @@ backups/            Where the Mac app writes backups unless you pick another fol
 
 1. The button has `data-act="name"`.
 2. `app/events.js` finds the handler that a feature registered for that name (`registerActions` in `app/actions.js`).
-3. The handler changes `state` and saves.
+3. The handler changes `state` and saves through `store`.
 4. `render()` builds the tab's HTML, and `patch()` in `ui/dom.js` changes only what is different on screen.
 
-## Checks
+## Commands
 
 ```
-npm test            # 42 tests for the rules (or: node --test tests/)
-npm run typecheck   # type check with the TypeScript that ships inside VS Code
+npm test              # all tests (or: node --test tests/)
+npm run typecheck     # type check with the TypeScript that ships inside VS Code
+npm start             # the offline app on this Mac: http://localhost:8080
+npm run precache      # after changing any app file: update service-worker.js (a test fails if you forget)
+npm run icons         # redraw the app icons
 ```
 
-Neither needs `npm install`.
+None of them needs `npm install`.
 
-## Restore points
+## Changing saved data shapes
 
-- `other/versions/index-before-modules.html`: the last single-file version, before the split into folders.
-- `other/versions/modules-before-outings/`: the split version, before the Outings upgrade.
-- Published artifact versions `1797235251-0e49` (readable single file) and `1797232616-1c29` (before renaming).
+Raise `SCHEMA_VERSION` in `js/domain/migrations.js` and add one step to `MIGRATIONS`. The offline app runs it
+once on the device's data, and Import runs it on older backup files.
+
+## History and restore points
+
+The folder is a git repository (`git log`). Before every commit, the tests and type check run.
+
+- Tag `v2-modules`: the version published to Claude as `1797257279-007e`.
+- `other/versions/`: single-file copies from before git (`index-before-modules.html` is the last one).
+- Published artifact versions `1797257279-007e` (current), `1797257060-8a2f`, `1797235251-0e49` (single file).
 
 ## Next
 
-See `other/docs/PLAN-GIT-AND-OFFLINE.md` and `other/docs/ARCHITECTURE-REVIEW.md`.
+See `other/docs/PLAN-GIT-AND-OFFLINE.md`: what is done, and the steps that need your decision
+(GitHub, hosting the offline app, and sync between devices).
